@@ -165,34 +165,39 @@ def post_json(url, body, headers=None, timeout=10):
 
 # ---------- Quantities and time ----------
 
-_CPU_SUFFIX = {"n": 1e-9, "u": 1e-6, "m": 1e-3}
-_MEM_SUFFIX = {
-    "Ki": 1024, "Mi": 1024**2, "Gi": 1024**3, "Ti": 1024**4,
-    "K": 1e3, "k": 1e3, "M": 1e6, "G": 1e9, "T": 1e12,
-}
+# Every suffix a Kubernetes quantity can have: binary (Ki..Ei), decimal (n, u, m, k, M..E), or none.
+# Any of them can appear on CPU or memory, e.g. a chart can render memory as "2791728742400m" (2.6Gi).
+_QTY_SUFFIX = {"Ki": 2**10, "Mi": 2**20, "Gi": 2**30, "Ti": 2**40, "Pi": 2**50, "Ei": 2**60,
+               "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12, "P": 1e15, "E": 1e18}
+_QTY_RE = re.compile(r"^\s*([+-]?(?:\d+\.?\d*|\.\d+))(?:[eE]([+-]?\d+))?(Ki|Mi|Gi|Ti|Pi|Ei|[numkKMGTPE]?)\s*$")
+_BAD_QTY = set()
+
+
+def parse_quantity(q):
+    """A Kubernetes quantity ("250m", "1.5Gi", "2791728742400m", "1e3") as a float. An unreadable value counts
+    as 0 and is logged once, so one odd resource can't stop the whole dashboard."""
+    if q is None or q == "":
+        return 0.0
+    if isinstance(q, (int, float)):
+        return float(q)
+    m = _QTY_RE.match(str(q))
+    if not m:
+        if str(q) not in _BAD_QTY:
+            _BAD_QTY.add(str(q))
+            print(f"can't read the Kubernetes quantity {str(q)[:40]!r}; counting it as 0", flush=True)
+        return 0.0
+    number, exp, suffix = m.groups()
+    return float(number) * (10 ** int(exp) if exp else 1) * _QTY_SUFFIX[suffix]
 
 
 def parse_cpu(q):
     """Return cores as float."""
-    if not q:
-        return 0.0
-    q = str(q)
-    if q[-1] in _CPU_SUFFIX:
-        return float(q[:-1]) * _CPU_SUFFIX[q[-1]]
-    return float(q)
+    return parse_quantity(q)
 
 
 def parse_mem(q):
     """Return bytes as float."""
-    if not q:
-        return 0.0
-    q = str(q)
-    for suffix in ("Ki", "Mi", "Gi", "Ti"):
-        if q.endswith(suffix):
-            return float(q[:-2]) * _MEM_SUFFIX[suffix]
-    if q[-1] in _MEM_SUFFIX:
-        return float(q[:-1]) * _MEM_SUFFIX[q[-1]]
-    return float(q)
+    return parse_quantity(q)
 
 
 def age_seconds(ts):

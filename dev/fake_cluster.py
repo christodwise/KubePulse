@@ -88,6 +88,8 @@ pod("uat", "web-frontend-5c6b8d7f9-q2n4m", NODE_NAMES[1], "web-frontend", ready=
 event("uat", "web-frontend-5c6b8d7f9-q2n4m", "Failed", 'Failed to pull image "example/web:3.0.0-rc": manifest unknown', age=40, count=12)
 pod("prod", "report-worker-6b7c9d-x1", "", "report-worker", ready=False, age=400)
 event("prod", "report-worker-6b7c9d-x1", "FailedScheduling", "0/3 nodes are available: 3 Insufficient memory.", age=20, count=9)
+# Memory written in millibytes, as some Helm charts render it (2.6Gi): a valid quantity KubePulse must read
+pod("prod", "vernemq-0", NODE_NAMES[0], "vernemq", owner=("StatefulSet", "vernemq"), req=("250m", "2791728742400m"), limit="2791728742400m")
 pod("prod", "postgres-0", NODE_NAMES[1], "postgres", owner=("StatefulSet", "postgres"), req=("500m", "1Gi"), limit="2Gi", claim="pg-data")
 pod("uat", "orders-api-9f2c1b8d4-a1", NODE_NAMES[1], "orders-api", last={"reason": "Error", "exitCode": 1, "finishedAt": ts(1200)}, restarts=2)
 
