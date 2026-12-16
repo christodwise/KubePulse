@@ -8,50 +8,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ---------- Tokens: calm neutrals, one blue accent, clear status colours ---------- */
+  /* ---------- Tokens: deep navy (dark) or soft grey (light), violet accent, bright status colours ---------- */
   :root {
-    --bg: #f4f6f9; --ink: #0f172a; --muted: #5b6577; --faint: #97a0b1;
-    --line: #e4e8ee; --line-2: #d3d9e2;
-    --fill: #ebeef3; --fill-2: #f3f5f8;
-    --glass: #ffffff; --glass-strong: #ffffff; --glass-edge: #e4e8ee;
-    --surface: #ffffff; --surface-2: #f9fafb; --sunken: #eef1f5;
-    --brand: #2563eb; --brand-2: #2563eb;
-    --ok: #067647; --warn: #b54708; --bad: #c01d1d; --info: #2563eb;
-    --ok-fill: #17b26a; --warn-fill: #f79009; --bad-fill: #f04438;
-    --shadow: 0 1px 2px rgba(15, 23, 42, .04);
-    --shadow-lift: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 16px -6px rgba(15, 23, 42, .10);
-    --blur: none;
+    --bg: #eef0f7; --ink: #141733; --muted: #5d6384; --faint: #9095b0;
+    --line: rgba(20, 24, 60, .08); --line-2: rgba(20, 24, 60, .14);
+    --fill: rgba(20, 24, 60, .06); --fill-2: rgba(20, 24, 60, .035);
+    --glass: rgba(255, 255, 255, .82); --glass-strong: #ffffff; --glass-edge: rgba(20, 24, 60, .08);
+    --surface: #ffffff; --surface-2: #f6f7fb; --sunken: #e8eaf3;
+    --brand: #6d5cf0; --brand-2: #0ea5d8;
+    --ok: #0b8a62; --warn: #b86a00; --bad: #d42a42; --info: #6d5cf0;
+    --ok-fill: #20c997; --warn-fill: #f59f0a; --bad-fill: #e5384f;
+    --shadow: 0 1px 2px rgba(20, 24, 60, .05), 0 10px 30px -16px rgba(20, 24, 60, .14);
+    --shadow-lift: 0 1px 2px rgba(20, 24, 60, .05), 0 14px 34px -14px rgba(20, 24, 60, .22);
+    --blur: saturate(140%) blur(14px);
+    --plat-top: #ffffff; --plat-l: #d9dcec; --plat-r: #c6cae0; --floor: rgba(20, 24, 60, .06); --shadeL: 20%; --shadeR: 34%;
+    --glow-a: rgba(109, 92, 240, .12); --glow-b: rgba(14, 165, 216, .08);
+    color-scheme: light;
     --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
     --spring: cubic-bezier(.32, .72, 0, 1);
-    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0a0d13; --ink: #e6e9ef; --muted: #8f98aa; --faint: #5c6578;
-      --line: #1e2430; --line-2: #2a3141;
-      --fill: #1a202b; --fill-2: #141922;
-      --glass: #10141c; --glass-strong: #10141c; --glass-edge: #1e2430;
-      --surface: #10141c; --surface-2: #0d1118; --sunken: #1a202b;
-      --brand: #5b8def; --brand-2: #5b8def;
-      --ok: #47cd89; --warn: #fdb022; --bad: #f97066; --info: #5b8def;
-      --ok-fill: #17b26a; --warn-fill: #f79009; --bad-fill: #f04438;
+      --bg: #05060c; --ink: #eef0ff; --muted: #8a90ad; --faint: #555b78;
+      --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .12);
+      --fill: rgba(255, 255, 255, .07); --fill-2: rgba(255, 255, 255, .035);
+      --glass: rgba(18, 20, 34, .72); --glass-strong: #10121e; --glass-edge: rgba(255, 255, 255, .07);
+      --surface: #10121e; --surface-2: rgba(255, 255, 255, .03); --sunken: rgba(255, 255, 255, .06);
+      --brand: #8f7bff; --brand-2: #38d6ff;
+      --ok: #3cf0b0; --warn: #ffb547; --bad: #ff4d6d; --info: #8f7bff;
+      --ok-fill: #3cf0b0; --warn-fill: #ffb547; --bad-fill: #ff4d6d;
       --shadow: none;
-      --shadow-lift: 0 8px 24px -8px rgba(0, 0, 0, .6);
+      --shadow-lift: 0 14px 34px -14px rgba(0, 0, 0, .7);
+      --blur: saturate(140%) blur(14px);
+      --plat-top: #1a1d36; --plat-l: #14162a; --plat-r: #0e1020; --floor: rgba(255, 255, 255, .035); --shadeL: 45%; --shadeR: 62%;
+      --glow-a: rgba(143, 123, 255, .16); --glow-b: rgba(56, 214, 255, .07);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0a0d13; --ink: #e6e9ef; --muted: #8f98aa; --faint: #5c6578;
-    --line: #1e2430; --line-2: #2a3141;
-    --fill: #1a202b; --fill-2: #141922;
-    --glass: #10141c; --glass-strong: #10141c; --glass-edge: #1e2430;
-    --surface: #10141c; --surface-2: #0d1118; --sunken: #1a202b;
-    --brand: #5b8def; --brand-2: #5b8def;
-    --ok: #47cd89; --warn: #fdb022; --bad: #f97066; --info: #5b8def;
-    --ok-fill: #17b26a; --warn-fill: #f79009; --bad-fill: #f04438;
-    --shadow: none;
-    --shadow-lift: 0 8px 24px -8px rgba(0, 0, 0, .6);
-    color-scheme: dark;
+      --bg: #05060c; --ink: #eef0ff; --muted: #8a90ad; --faint: #555b78;
+      --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .12);
+      --fill: rgba(255, 255, 255, .07); --fill-2: rgba(255, 255, 255, .035);
+      --glass: rgba(18, 20, 34, .72); --glass-strong: #10121e; --glass-edge: rgba(255, 255, 255, .07);
+      --surface: #10121e; --surface-2: rgba(255, 255, 255, .03); --sunken: rgba(255, 255, 255, .06);
+      --brand: #8f7bff; --brand-2: #38d6ff;
+      --ok: #3cf0b0; --warn: #ffb547; --bad: #ff4d6d; --info: #8f7bff;
+      --ok-fill: #3cf0b0; --warn-fill: #ffb547; --bad-fill: #ff4d6d;
+      --shadow: none;
+      --shadow-lift: 0 14px 34px -14px rgba(0, 0, 0, .7);
+      --blur: saturate(140%) blur(14px);
+      --plat-top: #1a1d36; --plat-l: #14162a; --plat-r: #0e1020; --floor: rgba(255, 255, 255, .035); --shadeL: 45%; --shadeR: 62%;
+      --glow-a: rgba(143, 123, 255, .16); --glow-b: rgba(56, 214, 255, .07);
+      color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
@@ -849,13 +857,121 @@
   .uptime .big { font-size: 38px; font-weight: 600; }
   .rescard .spark { height: 64px; margin: 6px 0 8px; }
   .login-card .go { height: 44px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 600; font-size: 14px; }
+  /* ---------- Live look: top bar, glass cards, the cluster in 3D ---------- */
+  .backdrop { display: block; background: radial-gradient(1100px 560px at 62% -6%, var(--glow-a), transparent 70%), radial-gradient(700px 420px at 8% 30%, var(--glow-b), transparent 70%), var(--bg); }
+  .backdrop i { display: none; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .side { position: sticky; top: 0; z-index: 20; height: auto; min-height: 60px; flex-direction: row; align-items: center; gap: 10px; padding: 10px 28px;
+          border-right: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 78%, transparent);
+          -webkit-backdrop-filter: saturate(150%) blur(16px); backdrop-filter: saturate(150%) blur(16px); }
+  .brand { padding: 0 8px 0 0; margin: 0; border: 0; }
+  .brand .logo { height: 26px; } .brand small { display: none; } .brand b { font-size: 15px; }
+  .tabsbar { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--fill-2); border: 1px solid var(--line); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabsbar .nav { width: auto; padding: 5px 12px; border-radius: 8px; font-size: 13px; white-space: nowrap; color: var(--muted); }
+  .tabsbar .nav svg { display: none; }
+  .tabsbar .nav[aria-current="page"] { background: var(--fill); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .tabsbar .nav[aria-current="page"]::before { display: none; }
+  .tabsbar .nav .badge { margin-left: 6px; background: none; padding: 0; min-width: 0; font-weight: 700; }
+  .tabsbar .nav .badge.bad { background: none; color: var(--bad); }
+  .side .grow { flex: 1; }
+  .alertchip { margin: 0; padding: 5px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--fill-2); gap: 7px; white-space: nowrap; }
+  .alertchip div { font-size: 0; } .alertchip b { font-size: 12px; display: inline; }
+  .userchip { margin: 0; padding: 0; gap: 8px; } .userchip > div { display: none; }
+  .userchip .avatar { background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-radius: 8px; }
+  .btn.maintbtn { width: auto; margin: 0; }
+  .side-actions { padding: 0; }
+  .main { padding: 0 28px 48px; width: 100%; max-width: 1640px; margin: 0 auto; }
+  .top { position: static; margin: 0 0 16px; padding: 22px 0 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .top h1 { font-size: 22px; letter-spacing: -.02em; }
+  .live { border-radius: 999px; background: var(--glass); }
+
+  .card { border-radius: 16px; background: var(--glass); border-color: var(--glass-edge); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--shadow); }
+  .btn { border-radius: 9px; background: var(--fill-2); border-color: var(--line-2); box-shadow: none; }
+  .btn:hover { background: var(--fill); }
+  .btn.primary { border: 0; color: #fff; background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 65%, var(--brand-2)));
+                 box-shadow: 0 8px 24px -10px var(--brand); }
+  .btn.primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 65%, var(--brand-2))); }
+  .kpi .l { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; }
+  .kpi .v { font-weight: 650; }
+  .hero { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .drawer { background: var(--glass-strong); }
+  .logs, .report pre { background: #07080f; }
+  .search input, select.sel { background: var(--fill-2); }
+  th { background: var(--fill-2); }
+
+  /* Overview stage: what's wrong on the left, the cluster in 3D on the right */
+  .stage { position: relative; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); min-height: 470px; overflow: hidden; margin-bottom: 12px; }
+  .stage::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+                   background: radial-gradient(520px 300px at 16% 30%, color-mix(in srgb, var(--cf) 14%, transparent), transparent 70%); transition: background 1s; }
+  .stage-text { position: relative; z-index: 1; padding: 30px 8px 64px 30px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .statepill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 650;
+               color: var(--c); background: color-mix(in srgb, var(--cf) 13%, transparent); border: 1px solid color-mix(in srgb, var(--cf) 38%, transparent); }
+  .statepill i { width: 7px; height: 7px; border-radius: 50%; background: var(--cf); box-shadow: 0 0 10px var(--cf); }
+  .stage.bad-c .statepill i { animation: wpulse 1.2s ease-in-out infinite; }
+  .stage h2 { margin: 16px 0 6px; font-size: 38px; line-height: 1.04; font-weight: 700; letter-spacing: -.04em; overflow-wrap: anywhere; }
+  .stage-why { font-size: 17px; font-weight: 600; color: var(--c); letter-spacing: -.01em; }
+  .stage-text p { margin: 8px 0 0; color: var(--muted); font-size: 14px; max-width: 46ch; }
+  .stage-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .stage-acts:empty { display: none; }
+  .stage-acts .btn { height: 36px; padding: 0 16px; font-size: 13px; font-weight: 600; }
+  .stage .pills { margin-top: 18px; }
+  .world { position: relative; min-width: 0; min-height: 440px; padding: 18px 18px 54px 0; }
+  .world > svg { display: block; width: 100%; height: 100%; max-height: 560px; overflow: visible; }
+  .legend3d { position: absolute; right: 18px; bottom: 14px; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+  .legend3d span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend3d i { width: 9px; height: 9px; border-radius: 2px; background: var(--cf); }
+
+  .w-plat .t { fill: var(--plat-top); } .w-plat .l { fill: var(--plat-l); } .w-plat .r { fill: var(--plat-r); }
+  .w-rim { fill: none; stroke: color-mix(in srgb, var(--brand) 55%, transparent); stroke-width: 1.2; }
+  .w-rim.warn { stroke: var(--warn-fill); stroke-width: 2.4; animation: wpulse 2.4s ease-in-out infinite; }
+  .w-rim.bad { stroke: var(--bad-fill); stroke-width: 2.6; animation: wpulse 1.4s ease-in-out infinite; }
+  .w-rim.dash { stroke-dasharray: 6 5; }
+  .w-halo { fill: none; stroke-width: 12; opacity: .2; filter: blur(7px); animation: wpulse 2.4s ease-in-out infinite; }
+  .w-halo.warn { stroke: var(--warn-fill); } .w-halo.bad { stroke: var(--bad-fill); }
+  .wp { --pc: var(--ok-fill); }
+  .wp.warn { --pc: var(--warn-fill); } .wp.bad { --pc: var(--bad-fill); }
+  .wp[data-name] { cursor: pointer; }
+  .wp .t { fill: var(--pc); }
+  .wp .l { fill: color-mix(in srgb, var(--pc), #000 var(--shadeL)); }
+  .wp .r { fill: color-mix(in srgb, var(--pc), #000 var(--shadeR)); }
+  .wp:hover polygon { filter: brightness(1.3); }
+  .wp .glow { fill: var(--bad-fill); opacity: .5; filter: blur(8px); animation: wpulse 1.6s ease-in-out infinite; }
+  .wp.bad > g { animation: wbob 1.6s ease-in-out infinite; }
+  .intro .wp { animation: wrise .9s var(--spring) both; animation-delay: var(--d); }
+  @keyframes wrise { from { opacity: 0; transform: translateY(-40px); } }
+  @keyframes wbob { 50% { transform: translateY(-6px); } }
+  @keyframes wpulse { 50% { opacity: .3; } }
+  .w-label { font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .w-label .s { fill: var(--muted); font-weight: 500; } .w-label .s.warn { fill: var(--warn); } .w-label .s.bad { fill: var(--bad); }
+
+  /* Wallboard in the same look (always dark) */
+  .wb { --ink: #eef0ff; --muted: #8a90ad; --faint: #555b78; --line: rgba(255, 255, 255, .07); --fill: rgba(255, 255, 255, .08); --fill-2: rgba(255, 255, 255, .04);
+        --surface: #10121e; --surface-2: rgba(255, 255, 255, .03); --brand: #8f7bff; --brand-2: #38d6ff;
+        --ok: #3cf0b0; --warn: #ffb547; --bad: #ff4d6d; --ok-fill: #3cf0b0; --warn-fill: #ffb547; --bad-fill: #ff4d6d;
+        --plat-top: #1a1d36; --plat-l: #14162a; --plat-r: #0e1020; --shadeL: 45%; --shadeR: 62%; --bg: #05060c;
+        background: radial-gradient(1100px 620px at 45% 45%, rgba(143, 123, 255, .16), transparent 70%), radial-gradient(800px 500px at 100% 110%, rgba(56, 214, 255, .08), transparent 60%), #05060c; }
+  .wb .panel, .trend { background: rgba(18, 20, 34, .72); border-color: rgba(255, 255, 255, .07); border-radius: 24px; }
+  .wb-stat, .inc { background: rgba(255, 255, 255, .04); }
+  .inc > i { box-shadow: 0 0 12px var(--cf); }
+  .wb .spark .ln { stroke: #8f7bff; }
+  .wb-map { display: block; }
+  .wb-map > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .wb .w-label { stroke: #05060c; }
+  .wb.critical { background: radial-gradient(1200px 700px at 50% -20%, rgba(255, 77, 109, .2), transparent 65%), #05060c; }
+
+  @media (max-width: 1100px) {
+    .stage { grid-template-columns: 1fr; } .stage-text { padding-bottom: 0; } .world { min-height: 360px; padding: 0 12px 54px; }
+    .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .side { flex-wrap: wrap; padding: 8px 16px; } .tabsbar { order: 5; width: 100%; }
+  }
+  @media (max-width: 820px) { .main { padding: 0 14px 32px; } .alertchip, .userchip { display: none; } .stage h2 { font-size: 30px; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="g-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a84ff" stop-opacity=".16"/><stop offset=".85" stop-color="#0a84ff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="g-brand-wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a84ff" stop-opacity=".35"/><stop offset="1" stop-color="#0a84ff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="g-bad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b30" stop-opacity=".18"/><stop offset=".85" stop-color="#ff3b30" stop-opacity="0"/></linearGradient>
+  <linearGradient id="g-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7bff" stop-opacity=".28"/><stop offset=".85" stop-color="#8f7bff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="g-brand-wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7bff" stop-opacity=".4"/><stop offset="1" stop-color="#8f7bff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="g-bad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d6d" stop-opacity=".25"/><stop offset=".85" stop-color="#ff4d6d" stop-opacity="0"/></linearGradient>
 </defs></svg>
 
 <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -883,12 +999,14 @@
 <div class="app">
   <aside class="side">
     <div class="brand"><span class="logo" role="img" aria-label="KubePulse"></span><div><b>KubePulse</b><small>Know before it breaks.</small></div></div>
+    <nav class="tabsbar" aria-label="Pages">
     <button class="nav" data-view="overview"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg><span class="lbl">Overview</span></button>
     <button class="nav" data-view="pods"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.5l6.5 3.75v7.5L10 17.5l-6.5-3.75v-7.5z"/><path d="M3.5 6.25L10 10l6.5-3.75M10 10v7.5"/></svg><span class="lbl">Pods</span><span class="badge" id="nb-pods"></span></button>
     <button class="nav" data-view="nodes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3.5" width="14" height="5" rx="1.5"/><rect x="3" y="11.5" width="14" height="5" rx="1.5"/><path d="M6 6h.01M6 14h.01"/></svg><span class="lbl">Nodes</span><span class="badge" id="nb-nodes"></span></button>
     <button class="nav" data-view="insights"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5h14"/><path d="M5.5 13V9M10 13V4.5M14.5 13v-6"/></svg><span class="lbl">Insights</span><span class="badge" id="nb-ins"></span></button>
     <button class="nav" data-view="events"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 3l7.5 13h-15z"/><path d="M10 8.5v3.5M10 14.3h.01" stroke-linecap="round"/></svg><span class="lbl">Events &amp; alerts</span><span class="badge" id="nb-events"></span></button>
     <button class="nav" data-view="databases"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="10" cy="4.8" rx="6" ry="2.3"/><path d="M4 4.8v10.4c0 1.27 2.69 2.3 6 2.3s6-1.03 6-2.3V4.8"/><path d="M4 10c0 1.27 2.69 2.3 6 2.3s6-1.03 6-2.3"/></svg><span class="lbl">Databases</span><span class="badge" id="nb-db"></span></button>
+    </nav>
     <div class="grow"></div>
     <div class="alertchip" id="alertChip"><span class="dot"></span><div><b>Alerts off</b>Mattermost not set</div></div>
     <div class="userchip" id="userChip" hidden><span class="avatar" id="userAvatar"></span><div><b id="userName"></b>Signed in</div><button class="linkbtn" id="signOut">Sign out</button></div>
@@ -910,11 +1028,19 @@
 
     <!-- Overview -->
     <section id="v-overview">
-      <div class="hero">
-        <div class="card health muted-c" id="health">
-          <div class="ring" id="healthRing"></div>
-          <div><h3 id="healthWord">Connecting</h3><div class="score" id="healthScore"></div><p id="healthLine">Waiting for the first snapshot…</p><div class="pills" id="healthPills"></div></div>
+      <div class="card stage muted-c" id="stage">
+        <div class="stage-text">
+          <span class="statepill" id="statePill"><i></i><span id="stateWord">Connecting</span></span>
+          <h2 id="stageTitle">Waiting for the first snapshot…</h2>
+          <div class="stage-why" id="stageWhy"></div>
+          <p id="stageLine"></p>
+          <div class="stage-acts" id="stageActs"></div>
+          <div class="pills" id="healthPills"></div>
         </div>
+        <div class="world" id="world" aria-label="Cluster in 3D: one platform per node, one block per pod"></div>
+        <div class="legend3d"><span class="ok-c"><i></i>Healthy</span><span class="warn-c"><i></i>Needs attention</span><span class="bad-c"><i></i>Failing</span><span>Taller block = closer to its memory limit · click a block to open the pod</span></div>
+      </div>
+      <div class="hero">
         <div class="card kpi" id="k-cpu"></div>
         <div class="card kpi" id="k-mem"></div>
         <div class="card kpi" id="k-pods"></div>
@@ -926,9 +1052,6 @@
         <div class="card"><div class="card-h"><h2>Recent warnings</h2><span class="grow"></span><button class="linkbtn" data-view="events">View all</button></div>
           <div class="list scroll" id="warnList"></div></div>
       </div>
-      <div class="card"><div class="card-h"><h2>Cluster map</h2><span class="muted" id="mapSub"></span><span class="grow"></span>
-          <div class="legend"><span class="ok-c"><i></i>Healthy</span><span class="warn-c"><i></i>Warning</span><span class="bad-c"><i></i>Failing</span></div></div>
-        <div class="map" id="map"></div></div>
     </section>
 
     <!-- Pods -->
@@ -1365,18 +1488,7 @@ function renderShell(s) {
 }
 
 function renderOverview(s) {
-  $("health").className = "card health " + lvlClass(s.state);
-  const firstRing = !$("healthRing").dataset.drawn;
-  $("healthRing").className = "ring" + (firstRing ? " draw" : "");
-  $("healthRing").dataset.drawn = "1";
-  $("healthRing").innerHTML = ring(s.healthyPct, 132, 10) + `<div class="mid"><div><b>${Math.floor(s.healthyPct)}%</b><small>healthy</small></div></div>`;
-  $("healthScore").innerHTML = `<b>${Math.floor(s.healthyPct)}%</b> of pods healthy`;
-  $("healthWord").textContent = s.word;
-  $("healthLine").textContent = s.line;
-  $("healthPills").innerHTML = `<span class="pill"><b>${s.ready}/${data.nodes.length}</b> nodes ready</span><span class="pill"><b>${data.pods.length}</b> pods</span>`
-    + `<span class="pill"><b>${data.warnings ? data.warnings.length : "–"}</b> warnings</span>`
-    + (data.insights?.uptime?.length ? `<span class="pill"><b>${data.insights.uptime.at(-1).score.toFixed(1)}%</b> uptime today</span>` : "");
-
+  renderStage(s);
   const h = data.history || {}, c = data.cluster;
   const kpi = (id, label, value, sub, series, opts) => $(id).innerHTML = `<div class="l"><span>${label}</span></div><div class="v">${value}</div><div class="s">${sub}</div>${spark(series, opts)}`;
   const cpuPct = c ? c.cpu / c.cpuAlloc * 100 : null, memPct = c ? c.mem / c.memAlloc * 100 : null;
@@ -1398,16 +1510,101 @@ function renderOverview(s) {
     + (recent.length ? `<div class="sec" style="padding:12px 10px 4px">Recently restarted, now healthy</div>${recent.map((p) => attRow(p, true)).join("")}` : "");
 
   $("warnList").innerHTML = warningsHtml((data.warnings || []).slice(0, 12));
-  $("mapSub").textContent = `${plural(data.nodes.length, "node")} · ${plural(data.pods.length, "pod")}`;
-  const byNode = podsByNode(), unscheduled = byNode.get("") || [];
-  $("map").dataset.shown = "1";
-  $("map").innerHTML = data.nodes.map((n) => {
-    const [label, lvl] = nodeStatus(n);
-    return `<div class="mnode ${n.ready ? "" : "down"}"><div class="mnode-h"><b title="${esc(n.name)}">${esc(shortNode(n.name))}</b><span class="tag ${lvlClass(lvl)}">${label}</span></div>
-      ${miniMeters(n)}<div class="hexbox" data-node="${esc(n.name)}"></div></div>`;
-  }).join("") + (unscheduled.length ? `<div class="mnode"><div class="mnode-h"><b>Unscheduled</b><span class="tag warn-c">${unscheduled.length} waiting</span></div><div class="hexbox" data-node=""></div></div>` : "");
-  const hexW = $("map").querySelector(".hexbox")?.clientWidth || 270;
-  $("map").querySelectorAll(".hexbox").forEach((b) => b.innerHTML = honeycomb(byNode.get(b.dataset.node) || [], hexW, 9));
+  const w = $("world");
+  w.dataset.shown = "1";
+  w.innerHTML = world3d({ interactive: true });
+}
+
+// The one thing to look at first: a node that is down, else the worst failing workload
+function topIssue(s) {
+  const down = data.nodes.find((n) => !n.ready);
+  if (down) return { title: shortNode(down.name), why: "Node is not ready", meta: `${plural((podsByNode().get(down.name) || []).length, "pod")} on it` };
+  const p = [...s.att].sort((a, b) => (a.level === "bad" ? 0 : 1) - (b.level === "bad" ? 0 : 1) || (b.restarts || 0) - (a.restarts || 0))[0];
+  if (!p) return null;
+  const sib = p.owner ? data.pods.filter((q) => q.owner === p.owner) : [p], badSib = sib.filter((q) => q.level !== "ok").length;
+  return { pod: p, title: p.owner ? ownerName(p.owner) : p.name, why: p.attention || p.status,
+           meta: `${p.namespace}${sib.length > 1 ? ` · ${badSib} of ${sib.length} pods` : ""}${p.restarts ? ` · ${plural(p.restarts, "restart")}` : ""}` };
+}
+
+function renderStage(s) {
+  const calm = data.maintenance && !data.maintenance.namespaces.length;
+  $("stage").className = "card stage " + lvlClass(s.state);
+  const nodesDown = data.nodes.length - s.ready;
+  $("stateWord").textContent = s.state === "ok" ? "All healthy" : nodesDown ? `${plural(nodesDown, "node")} down`
+    : s.bad.length ? `${plural(s.bad.length, "pod")} failing` : `${plural(s.att.length, "pod")} need attention`;
+  const top = topIssue(s);
+  $("stageTitle").textContent = top ? top.title : calm ? "Maintenance in progress" : "Everything is running fine";
+  $("stageWhy").textContent = top ? top.why : "";
+  $("stageWhy").hidden = !top;
+  $("stageLine").textContent = top ? `${top.meta}. ${s.line}` : s.line;
+  $("stageActs").innerHTML = top?.pod
+    ? (data.aiEnabled ? `<button class="btn primary" data-investigate="1" ${podAttrs(top.pod.namespace, top.pod.name)}>✦ Diagnose</button>` : "")
+      + `<button class="btn" ${podAttrs(top.pod.namespace, top.pod.name)}>Open pod</button>`
+      + (s.att.length > 1 ? `<button class="btn" data-allbad="1">All ${s.att.length} problems</button>` : "")
+    : "";
+  $("healthPills").innerHTML = `<span class="pill"><b>${s.ready}/${data.nodes.length}</b> nodes ready</span><span class="pill"><b>${Math.floor(s.healthyPct)}%</b> of ${data.pods.length} pods healthy</span>`
+    + (data.insights?.uptime?.length ? `<span class="pill"><b>${data.insights.uptime.at(-1).score.toFixed(1)}%</b> uptime today</span>` : "");
+}
+
+// ---------- 3D cluster: one platform per node, one block per pod ----------
+// Block height is memory used against the pod's limit (or twice its request), so tall blocks are close to an OOMKill.
+function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
+  const byNode = podsByNode(), rank = { ok: 0, warn: 1, bad: 2 };
+  const groups = data.nodes.map((n) => ({ n, pods: byNode.get(n.name) || [] }));
+  if ((byNode.get("") || []).length) groups.push({ n: null, pods: byNode.get("") });
+  if (!groups.length) return '<div class="empty">No nodes yet</div>';
+  const TW = 44, TH = 22, ZH = 30, iso = (x, y, z = 0) => [(x - y) * TW / 2, (x + y) * TH / 2 - z * ZH];
+  const P = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const perRow = Math.max(1, Math.ceil(Math.sqrt(groups.length * spread)));
+  let gx = 0, gy = 0, depth = 0, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  const see = ([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
+  const plats = [], pods = [], labels = [];
+  let i = 0;
+  groups.forEach((g, gi) => {
+    const list = [...g.pods].sort((a, b) => rank[a.level] - rank[b.level]);
+    const cols = Math.max(3, Math.ceil(Math.sqrt(list.length * 1.25))), rows = Math.max(2, Math.ceil(list.length / cols));
+    const x0 = gx, y0 = gy, t = -.35;
+    const [st, lvl] = g.n ? nodeStatus(g.n) : ["Waiting for a node", "warn"];
+    const memPct = g.n && g.n.mem != null && g.n.memAlloc ? Math.round(g.n.mem / g.n.memAlloc * 100) : null;
+    const top = [iso(x0, y0), iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0, y0 + rows)];
+    top.forEach(see); see(iso(x0 + cols, y0 + rows, t));
+    plats.push(`<g class="w-plat"><polygon class="l" points="${P([iso(x0, y0 + rows), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0, y0 + rows, t)])}"/>`
+      + `<polygon class="r" points="${P([iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0 + cols, y0, t)])}"/>`
+      + `<polygon class="t" points="${P(top)}"/>`
+      + (lvl !== "ok" ? `<polygon class="w-halo ${lvl}" points="${P(top)}"/>` : "")
+      + `<polygon class="w-rim ${lvl === "ok" ? "" : lvl} ${g.n ? "" : "dash"}" points="${P(top)}"/></g>`);
+    list.forEach((p, k) => {
+      const cx = x0 + .15 + (k % cols), cy = y0 + .15 + Math.floor(k / cols), s = .7;
+      const cap = p.memLimit || (p.memReq ? p.memReq * 2 : 0), frac = p.mem != null && cap ? Math.min(1, p.mem / cap) : null;
+      let h = frac == null ? .35 : .22 + 1.5 * frac;
+      if (p.level === "bad") h = Math.max(h, 1.4); else if (p.level === "warn") h = Math.max(h, 1);
+      see(iso(cx, cy, h));
+      const tip = `${p.namespace}/${p.name} · ${p.attention || p.status}${frac != null ? ` · memory ${Math.round(frac * 100)}% of ${p.memLimit ? "limit" : "2× request"}` : ""}`;
+      pods.push({ key: cx + cy, svg: `<g class="wp ${p.level}" style="--d:${Math.min(i++ * 8, 900)}ms" ${interactive ? podAttrs(p.namespace, p.name) : ""}><g>`
+        + (p.level === "bad" ? `<polygon class="glow" points="${P([iso(cx - .3, cy - .3), iso(cx + s + .3, cy - .3), iso(cx + s + .3, cy + s + .3), iso(cx - .3, cy + s + .3)])}"/>` : "")
+        + `<polygon class="l" points="${P([iso(cx, cy + s, h), iso(cx + s, cy + s, h), iso(cx + s, cy + s), iso(cx, cy + s)])}"/>`
+        + `<polygon class="r" points="${P([iso(cx + s, cy, h), iso(cx + s, cy + s, h), iso(cx + s, cy + s), iso(cx + s, cy)])}"/>`
+        + `<polygon class="t" points="${P([iso(cx, cy, h), iso(cx + s, cy, h), iso(cx + s, cy + s, h), iso(cx, cy + s, h)])}"/>`
+        + `</g><title>${esc(tip)}</title></g>` });
+    });
+    const L = iso(x0 + cols, y0 + rows, t);
+    labels.push({ x: L[0], y: L[1], name: g.n ? shortNode(g.n.name) : "Unscheduled", st, lvl, memPct });
+    depth = Math.max(depth, rows);
+    gx += cols + 3;
+    if ((gi + 1) % perRow === 0) { gx = 0; gy += depth + 4; depth = 0; }
+  });
+  pods.sort((a, b) => a.key - b.key);
+  const W = maxX - minX, fs = Math.max(label, W / 900 * label), pad = fs * 1.5;
+  labels.forEach((l) => {
+    l.text = l.st !== "Ready" ? l.st.toLowerCase() + (l.memPct != null ? " · " : "") : "";
+    if (l.memPct != null) l.text += `mem ${l.memPct}%`;
+    const half = (l.name.length + l.text.length + 1) * fs * .3;
+    see([l.x - half, l.y + fs * 2.4]); see([l.x + half, l.y]);
+  });
+  const vb = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2];
+  const lab = labels.map((l) => `<text class="w-label" x="${l.x.toFixed(1)}" y="${(l.y + fs * 1.9).toFixed(1)}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(l.name)}`
+    + `<tspan class="s ${l.lvl === "ok" ? "" : l.lvl}" dx="${(fs * .6).toFixed(1)}">${esc(l.text)}</tspan></text>`).join("");
+  return `<svg class="w3d" viewBox="${vb.map((v) => v.toFixed(1)).join(" ")}" preserveAspectRatio="xMidYMid meet">${plats.join("")}${pods.map((p) => p.svg).join("")}${lab}</svg>`;
 }
 
 function warningsHtml(list) {
@@ -1811,27 +2008,10 @@ function renderWall(s) {
       <div class="offenders" style="margin-top:18px">${offendersHtml(4)}</div>`;
   }
   if (!wbPage) {
-    const byNode = podsByNode(), unscheduled = byNode.get("") || [];
-    const groups = [...data.nodes.map((n) => ({ n, pods: byNode.get(n.name) || [] })), ...(unscheduled.length ? [{ n: null, pods: unscheduled }] : [])];
-    const box = $("wbMap"), W = box.clientWidth, H = box.clientHeight, gap = 14, most = Math.max(1, ...groups.map((g) => g.pods.length));
-    // Try 1-4 columns of node cards and keep the layout that allows the biggest hexagons
-    let best = { cols: Math.min(3, groups.length) || 1, r: 4, cw: 260 };
-    for (let cols = 1; cols <= Math.min(4, groups.length); cols++) {
-      const rows = Math.ceil(groups.length / cols), cw = (W - gap * (cols - 1)) / cols - 32, ch = (H - gap * (rows - 1)) / rows - 128;
-      if (ch < 20 || cw < 120) continue;
-      const r = fitRadius(most, cw, ch, 24);
-      if (r > best.r) best = { cols, r, cw };
-    }
-    box.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
-    box.style.gridTemplateRows = `repeat(${Math.ceil(groups.length / best.cols) || 1}, minmax(0, 1fr))`;
-    box.innerHTML = groups.map((g) => {
-      if (!g.n) return `<div class="wb-node"><div class="mnode-h"><b>Unscheduled</b><span class="tag warn-c">${g.pods.length} waiting</span></div><div class="hexbox">${honeycomb(g.pods, best.cw, best.r)}</div></div>`;
-      const [label, lvl] = nodeStatus(g.n);
-      return `<div class="wb-node ${g.n.ready ? "" : "down"}"><div class="mnode-h"><b title="${esc(g.n.name)}">${esc(shortNode(g.n.name))}</b><span class="tag ${lvlClass(lvl)}">${label}</span></div>
-        ${miniMeters(g.n)}<div class="hexbox">${honeycomb(g.pods, best.cw, best.r)}</div></div>`;
-    }).join("");
+    const box = $("wbMap");
+    box.style.gridTemplateColumns = box.style.gridTemplateRows = "";
+    box.innerHTML = world3d({ label: 15, spread: .9 });
   }
-
   const inc = [...data.nodes.filter((n) => !n.ready).map((n) => ({ level: "bad", title: shortNode(n.name), why: "Node not ready", where: "Node", age: null })),
     ...[...s.att].sort((a, b) => (a.level === "bad" ? 0 : 1) - (b.level === "bad" ? 0 : 1))
       .map((p) => ({ level: p.level, title: p.name, why: p.attention, where: `${p.namespace}${p.node ? " · " + shortNode(p.node) : ""}`, age: p.stateAge }))];
@@ -2232,7 +2412,7 @@ function setView(v, push = true) {
   const sec = $("v-" + v);
   sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter");
   clearTimeout(sec._t); sec._t = setTimeout(() => sec.classList.remove("enter"), 1200);
-  if (v === "overview" && !$("map").dataset.shown) { $("map").classList.add("intro"); setTimeout(() => $("map").classList.remove("intro"), 1800); }
+  if (v === "overview" && !$("world").dataset.shown) { $("world").classList.add("intro"); setTimeout(() => $("world").classList.remove("intro"), 2400); }
   if (push) syncUrl();
   render();
   window.scrollTo(0, 0);
@@ -2516,6 +2696,7 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-name][data-ns]");
   if (el && !el.closest("#drawer")) openPod(el.dataset.ns, el.dataset.name, el.dataset.investigate ? "ai" : undefined);
 });
+document.addEventListener("click", (e) => { if (e.target.closest("[data-allbad]")) { if (!onlyBad) toggleOnlyBad(); setView("pods"); } });
 function toggleOnlyBad() { onlyBad = !onlyBad; $("onlyBad").setAttribute("aria-pressed", onlyBad); syncUrl(); data && renderPods(); }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("maintModal").hidden) $("maintModal").hidden = true; else if (!$("kbdHelp").hidden) $("kbdHelp").hidden = true; else if (drawer) closeDrawer(); else if (wall) setWall(false); return; }

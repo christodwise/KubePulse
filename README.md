@@ -20,9 +20,10 @@ Kubernetes. The screenshots use demo data.
 ## Features
 
 **See the cluster at a glance**
-- Health score, cluster CPU / memory / pod trends, and a list of what needs attention right now
+- The Overview opens on the one thing to look at first (a node that is down, or the worst failing workload and why), with Diagnose one click away, then cluster CPU / memory / pod trends and a list of what needs attention
 - **Kubi**, a little robot IT engineer with glowing yellow eyes and a headset, has an expression for every moment: grinning when the cluster is healthy, sweating when it's degraded, panicking when it's critical, asleep when data is stale, celebrating when all is clear, and thinking or typing away while he diagnoses a pod
-- A **cluster map**: every node as a card, every pod as a dot, coloured by status; failing pods breathe red
+- A **3D cluster view**: every node is a platform and every pod a block on it, coloured by status. Taller blocks are closer to their memory limit, failing pods glow and bob, and a node that is under pressure or not ready gets a pulsing edge. Click a block to open the pod
+- Dark or light theme (follows your computer until you pick one with `t`)
 - **Resource utilization per pod**: CPU and memory used, shown as a percentage of the pod's request and of its limit, in the pods table and the pod panel (with the 24-hour peak)
 - Pods, Nodes and Events pages with search and filters. The URL keeps your filters, so `/#pods?ns=prod&problems=1` is a link you can share
 
@@ -46,7 +47,7 @@ Kubernetes. The screenshots use demo data.
 
 **Get told when something breaks**
 - **Mattermost alerts** for failing pods, pods stuck pending or not ready, OOM kills, **nodes** (not ready, memory / disk / PID pressure, CPU or memory above 90% for 3 minutes, almost out of pod slots, cordoned for a while), certificates about to expire, volumes filling up, and recoveries. Each problem alerts once; flapping problems are held back. Every kind of problem has its own emoji (🧠 out of memory, 🔁 crash loop, 📦 image pull, ⏳ pending, 🖥️ node, 🔐 certificate, 💾 volume), and recoveries arrive as ✅ All clear 🎉. Alerts link straight to the pod in KubePulse and use readable reasons ("Startup probe failed: /actuator/health timed out", not raw messages with pod IPs). When a pod goes into **CrashLoopBackOff** or is **OOMKilled**, a short 🤖 **AI analysis** follows the alert: the likely cause, the log line that shows it, and the fix
-- **Wallboard / NOC mode** for an office TV at `/wall`: big status with Kubi, a heartbeat line, the map, a 24-hour restart view and the **top CPU and memory users of the last 24 hours** rotating, active incidents, a 🐘 **database tile** per PostgreSQL server (up or down, connections used of the maximum, replica lag; amber or red on the same rules as the Databases page), and the whole screen turns red when something is critical. The public wallboard only gets those numbers and a problem count, never queries, app names or connection details. If the data goes stale, the board greys out behind a clear warning instead of showing old numbers as live
+- **Wallboard / NOC mode** for an office TV at `/wall`: big status, a heartbeat line, the 3D cluster view, a 24-hour restart view and the **top CPU and memory users of the last 24 hours** rotating, active incidents, a 🐘 **database tile** per PostgreSQL server (up or down, connections used of the maximum, replica lag; amber or red on the same rules as the Databases page), and the whole screen turns red when something is critical. The public wallboard only gets those numbers and a problem count, never queries, app names or connection details. If the data goes stale, the board greys out behind a clear warning instead of showing old numbers as live
 - Optional **sound**: a monitor beep when a pod starts failing, a flatline when a node goes down, a chime when everything recovers. Browsers only allow audio after a click, so after a reload the wallboard shows *Tap to enable sound*
 
 **Watch your PostgreSQL databases** 🐘
@@ -59,7 +60,7 @@ Kubernetes. The screenshots use demo data.
 - Health comes from the `postgres_exporter` sidecar (found automatically, no password needed). Connections per app, running queries and slow queries need a read-only `pg_monitor` user in `PG_URLS`. Values in queries (names, emails, ids) are replaced by `?` before they're shown, alerted or sent to the AI
 
 **Maintenance mode** 🛠️
-- Start it from the sidebar for 30 minutes to 8 hours, until a set time, or **until you stop it**, for the whole cluster or chosen namespaces, with a reason
+- Start it from the top bar for 30 minutes to 8 hours, until a set time, or **until you stop it**, for the whole cluster or chosen namespaces, with a reason
 - While it's on: no alerts, rollout warnings, AI analyses or sounds for anything in scope; a banner on every page; a calm purple wallboard instead of red
 - Mattermost is told when it starts and ends. When it ends, anything still broken is reported; problems that fixed themselves during the window aren't
 
