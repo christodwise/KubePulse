@@ -8,49 +8,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ---------- Tokens: Apple-style neutrals, one accent, system status colours ---------- */
+  /* ---------- Tokens: calm neutrals, one blue accent, clear status colours ---------- */
   :root {
-    --bg: #f5f5f7; --ink: #1d1d1f; --muted: #6e6e73; --faint: #a1a1a6;
-    --line: rgba(0, 0, 0, .08); --line-2: rgba(0, 0, 0, .14);
-    --fill: rgba(120, 120, 128, .12); --fill-2: rgba(120, 120, 128, .07);
-    --glass: rgba(255, 255, 255, .62); --glass-strong: rgba(255, 255, 255, .82); --glass-edge: rgba(255, 255, 255, .75);
-    --surface: #ffffff; --surface-2: rgba(255, 255, 255, .55); --sunken: rgba(120, 120, 128, .12);
-    --brand: #0071e3; --brand-2: #0071e3;
-    --ok: #248a3d; --warn: #c93400; --bad: #d70015; --info: #0071e3;
-    --ok-fill: #34c759; --warn-fill: #ff9f0a; --bad-fill: #ff3b30;
-    --shadow: 0 1px 1px rgba(0, 0, 0, .02), 0 12px 32px -12px rgba(0, 0, 0, .12);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, .03), 0 22px 44px -16px rgba(0, 0, 0, .2);
-    --blur: saturate(180%) blur(28px);
-    --mono: "SF Mono", ui-monospace, Menlo, "JetBrains Mono", monospace;
+    --bg: #f4f6f9; --ink: #0f172a; --muted: #5b6577; --faint: #97a0b1;
+    --line: #e4e8ee; --line-2: #d3d9e2;
+    --fill: #ebeef3; --fill-2: #f3f5f8;
+    --glass: #ffffff; --glass-strong: #ffffff; --glass-edge: #e4e8ee;
+    --surface: #ffffff; --surface-2: #f9fafb; --sunken: #eef1f5;
+    --brand: #2563eb; --brand-2: #2563eb;
+    --ok: #067647; --warn: #b54708; --bad: #c01d1d; --info: #2563eb;
+    --ok-fill: #17b26a; --warn-fill: #f79009; --bad-fill: #f04438;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    --shadow-lift: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 16px -6px rgba(15, 23, 42, .10);
+    --blur: none;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
     --spring: cubic-bezier(.32, .72, 0, 1);
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #000; --ink: #f5f5f7; --muted: #a1a1a6; --faint: #6e6e73;
-      --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
-      --fill: rgba(118, 118, 128, .24); --fill-2: rgba(118, 118, 128, .14);
-      --glass: rgba(30, 30, 32, .55); --glass-strong: rgba(30, 30, 32, .82); --glass-edge: rgba(255, 255, 255, .08);
-      --surface: #1c1c1e; --surface-2: rgba(44, 44, 46, .5); --sunken: rgba(118, 118, 128, .24);
-      --brand: #0a84ff; --brand-2: #0a84ff;
-      --ok: #30d158; --warn: #ff9f0a; --bad: #ff453a; --info: #0a84ff;
-      --ok-fill: #30d158; --warn-fill: #ff9f0a; --bad-fill: #ff453a;
-      --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 16px 40px -20px rgba(0, 0, 0, .9);
-      --shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 26px 50px -20px rgba(0, 0, 0, .95);
+      --bg: #0a0d13; --ink: #e6e9ef; --muted: #8f98aa; --faint: #5c6578;
+      --line: #1e2430; --line-2: #2a3141;
+      --fill: #1a202b; --fill-2: #141922;
+      --glass: #10141c; --glass-strong: #10141c; --glass-edge: #1e2430;
+      --surface: #10141c; --surface-2: #0d1118; --sunken: #1a202b;
+      --brand: #5b8def; --brand-2: #5b8def;
+      --ok: #47cd89; --warn: #fdb022; --bad: #f97066; --info: #5b8def;
+      --ok-fill: #17b26a; --warn-fill: #f79009; --bad-fill: #f04438;
+      --shadow: none;
+      --shadow-lift: 0 8px 24px -8px rgba(0, 0, 0, .6);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #000; --ink: #f5f5f7; --muted: #a1a1a6; --faint: #6e6e73;
-    --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
-    --fill: rgba(118, 118, 128, .24); --fill-2: rgba(118, 118, 128, .14);
-    --glass: rgba(30, 30, 32, .55); --glass-strong: rgba(30, 30, 32, .82); --glass-edge: rgba(255, 255, 255, .08);
-    --surface: #1c1c1e; --surface-2: rgba(44, 44, 46, .5); --sunken: rgba(118, 118, 128, .24);
-    --brand: #0a84ff; --brand-2: #0a84ff;
-    --ok: #30d158; --warn: #ff9f0a; --bad: #ff453a; --info: #0a84ff;
-    --ok-fill: #30d158; --warn-fill: #ff9f0a; --bad-fill: #ff453a;
-    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 16px 40px -20px rgba(0, 0, 0, .9);
-    --shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 26px 50px -20px rgba(0, 0, 0, .95);
+    --bg: #0a0d13; --ink: #e6e9ef; --muted: #8f98aa; --faint: #5c6578;
+    --line: #1e2430; --line-2: #2a3141;
+    --fill: #1a202b; --fill-2: #141922;
+    --glass: #10141c; --glass-strong: #10141c; --glass-edge: #1e2430;
+    --surface: #10141c; --surface-2: #0d1118; --sunken: #1a202b;
+    --brand: #5b8def; --brand-2: #5b8def;
+    --ok: #47cd89; --warn: #fdb022; --bad: #f97066; --info: #5b8def;
+    --ok-fill: #17b26a; --warn-fill: #f79009; --bad-fill: #f04438;
+    --shadow: none;
+    --shadow-lift: 0 8px 24px -8px rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
 
@@ -760,6 +760,95 @@
   /* Mascot beacon, and the signed-out / public-wallboard states */
   body.signed-out .app, body.signed-out .drawer, body.signed-out .scrim { display: none; }
   body.public-wall #closeWall { display: none; }
+
+  /* ---------- Professional layer: flat surfaces, tight radii, dense type ---------- */
+  body { font: 13.5px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; letter-spacing: -.003em; }
+  .backdrop { display: none; }
+  .app { grid-template-columns: 236px minmax(0, 1fr); }
+  .side { background: var(--surface); padding: 18px 12px 14px; }
+  .brand { padding: 0 8px 18px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .brand b { font-size: 15px; letter-spacing: -.01em; }
+  .brand small { font-size: 11.5px; }
+  .nav { padding: 7px 10px; border-radius: 6px; font-size: 13px; color: var(--muted); position: relative; }
+  .nav svg { color: var(--faint); width: 17px; height: 17px; }
+  .nav:hover { background: var(--fill-2); color: var(--ink); }
+  .nav[aria-current="page"] { background: var(--fill); color: var(--ink); font-weight: 600; }
+  .nav[aria-current="page"] svg { color: var(--brand); }
+  .nav[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand); }
+  .badge { border-radius: 5px; font-size: 11px; padding: 0 6px; background: var(--fill); }
+  .alertchip { border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); }
+  .userchip .avatar { background: var(--brand); border-radius: 6px; }
+
+  .main { padding: 0 32px 48px; }
+  .top { margin: 0 -32px 22px; padding: 18px 32px 14px; align-items: center; background: color-mix(in srgb, var(--bg) 92%, transparent);
+         -webkit-backdrop-filter: saturate(160%) blur(10px); backdrop-filter: saturate(160%) blur(10px); border-bottom: 1px solid var(--line); }
+  .top h1 { font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
+  .top .sub { font-size: 12.5px; margin-top: 1px; }
+  .live { border-radius: 6px; background: var(--surface); border-color: var(--line); padding: 5px 11px; font-size: 12px; }
+
+  .btn { border-radius: 7px; height: 30px; padding: 0 12px; font-size: 12.5px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow); }
+  .btn:hover { background: var(--fill-2); }
+  .btn:active { transform: none; }
+  .btn.primary { border-color: var(--brand); }
+  .btn.icon { width: 30px; }
+  .btn[aria-pressed="true"] { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+
+  .card { border-radius: 10px; border-color: var(--line); background: var(--surface); }
+  .card:hover { box-shadow: var(--shadow); }
+  .card-h { padding: 14px 16px 0; align-items: center; }
+  .card-h h2 { font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; }
+  .card-h .muted { font-size: 12px; }
+  .explain { margin: 4px 16px 12px; font-size: 12.5px; }
+  .card-foot { padding: 6px 16px 14px; }
+  .note { border-radius: 8px; border: 1px solid color-mix(in srgb, var(--warn-fill) 35%, transparent); }
+  .tag { border-radius: 5px; padding: 1px 8px; font-size: 11.5px; font-weight: 600; }
+  .pill { border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); font-size: 11.5px; padding: 3px 8px; }
+  .sec { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+
+  .hero { gap: 12px; margin-bottom: 12px; }
+  .health { padding: 18px 20px; gap: 20px; box-shadow: inset 3px 0 0 var(--cf), var(--shadow); }
+  .health::before { display: none; }
+  .health h3 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .health .score { font-size: 13px; }
+  .health p { font-size: 12.5px; margin: 4px 0 12px; }
+  .ring .mid b { font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+  .ring .mid small { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+  .kpi { padding: 14px 16px 0; min-height: 148px; }
+  .kpi .l { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--muted); }
+  .kpi .v { font-size: 28px; letter-spacing: -.025em; margin-top: 4px; }
+  .kpi .v small { font-size: 14px; }
+  .kpi .s { font-size: 12px; }
+  .kpi .spark { margin: 10px -16px 0; }
+  .grid2, .ins-grid, .ins-top { gap: 12px; margin-bottom: 12px; }
+  .list { padding: 6px 8px 10px; }
+  .row, .ev { border-radius: 7px; padding: 9px 10px; }
+  .ask-mini { border-radius: 6px; padding: 3px 9px; font-size: 11.5px; }
+  .map { gap: 10px; padding: 14px 16px 16px; }
+  .mnode, .capnode, .ctr, .rescard, .facts { border-radius: 8px; }
+  .empty { padding: 28px 16px; }
+  .empty-ic { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 auto 10px; border-radius: 50%;
+              background: color-mix(in srgb, var(--ok-fill) 14%, transparent); color: var(--ok); }
+  .empty-ic svg { width: 18px; height: 18px; }
+  .empty-ic.wb-ok { width: 120px; height: 120px; margin-bottom: 18px; } .empty-ic.wb-ok svg { width: 60px; height: 60px; }
+
+  .toolbar { gap: 6px; margin-bottom: 12px; }
+  .search input, select.sel { height: 30px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line-2); font-size: 12.5px; }
+  .search input { width: 280px; }
+  .search input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); border-color: var(--brand); }
+  th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); background: var(--surface-2); padding: 9px 14px; }
+  td { padding: 10px 14px; }
+  .tablewrap table thead th:first-child { border-top-left-radius: 10px; }
+  .tablewrap table thead th:last-child { border-top-right-radius: 10px; }
+  .newtag { border-radius: 4px; }
+  .seg, .tabs { border-radius: 7px; }
+  .seg button, .tabs button { border-radius: 5px; }
+  .drawer { border-radius: 12px; background: var(--surface); }
+  .callout { border-radius: 8px; border: 1px solid color-mix(in srgb, var(--cf) 28%, transparent); }
+  .logs { border-radius: 8px; background: #0b0e14; }
+  .statrow { border-radius: 8px; }
+  .uptime .big { font-size: 38px; font-weight: 600; }
+  .rescard .spark { height: 64px; margin: 6px 0 8px; }
+  .login-card .go { height: 44px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 600; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -849,12 +938,17 @@
           <input id="q" type="search" placeholder="Search pod, namespace or node   /" aria-label="Search pods"></label>
         <select class="sel" id="nsSel" aria-label="Namespace"></select>
         <button class="btn" id="onlyBad" aria-pressed="false" title="p">Needs attention only</button>
+        <button class="btn" id="showGone" aria-pressed="false" title="Pods that were deleted or replaced recently">Deleted pods<span class="badge" id="goneCount"></span></button>
         <span style="flex:1"></span>
         <button class="btn" id="copyLink" title="Copy a link to this exact view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></svg>Copy link</button>
       </div>
       <div class="card tablewrap"><table>
         <thead><tr><th>Pod</th><th>Status</th><th>Ready</th><th class="num">Restarts</th><th>CPU (used · of request · of limit)</th><th>Memory (used · of request · of limit)</th><th class="num">Age</th></tr></thead>
         <tbody id="podRows"></tbody></table></div>
+      <div class="card tablewrap" id="goneWrap" hidden><table>
+        <thead><tr><th>Pod</th><th>Last status</th><th class="num">Restarts</th><th>Node</th><th class="num">Lived</th><th class="num">Deleted</th><th>Saved</th></tr></thead>
+        <tbody id="goneRows"></tbody></table>
+        <div class="card-foot" id="goneFoot"></div></div>
     </section>
 
     <!-- Nodes -->
@@ -997,6 +1091,9 @@ const MOON = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 10.2A6
 // Each situation has its own expression (mood).
 const MOOD = { ok: "happy", warn: "worried", bad: "panic", muted: "sleep" };
 let mascotId = 0;
+// A calm check mark for empty states ("All clear", "No warnings")
+const emptyIcon = () => `<span class="empty-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>`;
+
 function mascot(mood = "happy", size = 72) {
   const id = "kubi" + (++mascotId), ink = "#1c1c1e", Y = "#ffd60a", YE = "#e0b400", metal = "#48484a";
   const glow = { panic: ["#ffd9d6", "#ff8a80"], sad: ["#dbe8ff", "#9ec2ff"], sleep: ["#e5e5ea", "#c7c7cc"] }[mood] || ["#fffbe0", "#ffe36b"];
@@ -1125,6 +1222,7 @@ const VIEWS = { overview: "Overview", pods: "Pods", nodes: "Nodes", insights: "I
 const SPEAKER_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg>';
 const SPEAKER_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 6l3.5 4M14.5 6L11 10"/></svg>';
 
+let showGone = false, goneData = null, goneAt = 0;
 let data = null, view = "overview", wall = false, onlyBad = false, nsFilter = "", drawer = null, timer = null, clock = null, rotTimer = null, wbPage = 0;
 const jobs = new Map();                 // "ns/name" -> latest investigation state
 // Works at / or under any path prefix (e.g. an ingress at /kubepulse, with or without the trailing slash)
@@ -1213,7 +1311,11 @@ function miniMeters(n) {
   return `<div class="mini-meters">${m("CPU", n.cpu, n.cpuAlloc, fmtCpu)}${m("Memory", n.mem, n.memAlloc, fmtMem)}</div>`;
 }
 
-function nodeStatus(n) { return !n.ready ? ["Not ready", "bad"] : n.pressure?.length ? [n.pressure[0].replace("Memory", "Mem").replace("Pressure", " pressure"), "warn"] : !n.schedulable ? ["Cordoned", "warn"] : ["Ready", "ok"]; }
+function nodeStatus(n) {
+  const w = data?.nodeWarn || {}, mem = n.mem != null && n.memAlloc ? n.mem / n.memAlloc * 100 : 0, cpu = n.cpu != null && n.cpuAlloc ? n.cpu / n.cpuAlloc * 100 : 0;
+  return !n.ready ? ["Not ready", "bad"] : n.pressure?.length ? [n.pressure[0].replace("Memory", "Mem").replace("Pressure", " pressure"), "warn"]
+    : w.mem && mem >= w.mem ? ["High memory", "warn"] : w.cpu && cpu >= w.cpu ? ["High CPU", "warn"] : !n.schedulable ? ["Cordoned", "warn"] : ["Ready", "ok"];
+}
 function podsByNode() {
   const m = new Map(); data.pods.forEach((p) => { if (!m.has(p.node)) m.set(p.node, []); m.get(p.node).push(p); }); return m;
 }
@@ -1267,7 +1369,7 @@ function renderOverview(s) {
   const firstRing = !$("healthRing").dataset.drawn;
   $("healthRing").className = "ring" + (firstRing ? " draw" : "");
   $("healthRing").dataset.drawn = "1";
-  $("healthRing").innerHTML = ring(s.healthyPct, 132, 10) + `<div class="mid">${mascot(MOOD[s.state], 86)}</div>`;
+  $("healthRing").innerHTML = ring(s.healthyPct, 132, 10) + `<div class="mid"><div><b>${Math.floor(s.healthyPct)}%</b><small>healthy</small></div></div>`;
   $("healthScore").innerHTML = `<b>${Math.floor(s.healthyPct)}%</b> of pods healthy`;
   $("healthWord").textContent = s.word;
   $("healthLine").textContent = s.line;
@@ -1292,7 +1394,7 @@ function renderOverview(s) {
       <div style="min-width:0"><div class="t">${esc(p.name)}</div><div class="m">${esc(p.namespace)} · <span class="why ${muted ? "" : lvlClass(p.level)}" style="display:inline">${esc(muted ? `Recovered · ${p.attention}` : p.attention)}</span></div></div>
       <div class="r"><span class="muted" style="font-size:12px">${fmtAge(muted ? p.lastExitAge : p.stateAge)}</span>${data.aiEnabled ? `<button class="ask-mini" data-investigate="1" ${podAttrs(p.namespace, p.name)}>Diagnose</button>` : ""}</div>
     </div>`;
-  $("attention").innerHTML = (att.length ? att.map((p) => attRow(p, false)).join("") : `<div class="empty">${mascot("celebrate", 90)}<b>All clear</b>No pod needs attention right now.</div>`)
+  $("attention").innerHTML = (att.length ? att.map((p) => attRow(p, false)).join("") : `<div class="empty">${emptyIcon()}<b>All clear</b>No pod needs attention right now.</div>`)
     + (recent.length ? `<div class="sec" style="padding:12px 10px 4px">Recently restarted, now healthy</div>${recent.map((p) => attRow(p, true)).join("")}` : "");
 
   $("warnList").innerHTML = warningsHtml((data.warnings || []).slice(0, 12));
@@ -1310,7 +1412,7 @@ function renderOverview(s) {
 
 function warningsHtml(list) {
   if (data.warnings == null) return '<div class="empty">Give the KubePulse service account read access to events to see warnings.</div>';
-  if (!list.length) return `<div class="empty">${mascot("cool", 90)}<b>No warnings</b>Kubernetes keeps events for about an hour.</div>`;
+  if (!list.length) return `<div class="empty">${emptyIcon()}<b>No warnings</b>Kubernetes keeps events for about an hour.</div>`;
   return list.map((e) => {
     const inner = `<div class="ev-top"><b>${esc(e.reason)}</b><span>${fmtAge(e.age)} ago${e.count > 1 ? " · ×" + e.count : ""}</span></div>
       <div class="ev-obj">${esc(e.kind)} ${esc(e.namespace ? e.namespace + "/" : "")}${esc(e.name)}</div><div class="ev-msg">${esc(e.message)}</div>`;
@@ -1318,10 +1420,39 @@ function warningsHtml(list) {
   }).join("");
 }
 
+async function loadGone(force) {
+  if (!force && goneData && Date.now() - goneAt < 20000) return;
+  goneAt = Date.now();
+  try { goneData = await getJSON(API + "deleted-pods"); } catch (e) { goneData = { error: e.message, pods: [] }; }
+  if (view === "pods" && showGone) renderPods();
+}
+
+function renderGone(q, ns) {
+  if (!goneData) { $("goneRows").innerHTML = '<tr><td colspan="7"><div class="loading"><span class="spin"></span>Loading deleted pods…</div></td></tr>'; return; }
+  const days = goneData.days || 3;
+  const rows = goneData.pods.filter((p) => (!onlyBad || p.level !== "ok" || p.restarts) && (!ns || p.namespace === ns)
+    && (!q || [p.name, p.namespace, p.node, p.owner].some((v) => (v || "").toLowerCase().includes(q))));
+  $("goneRows").innerHTML = rows.map((p) => `<tr ${podAttrs(p.namespace, p.name)}>
+      <td class="pod"><b>${esc(p.name)}</b><small>${esc(p.namespace)}${p.owner ? " · " + esc(ownerName(p.owner)) : ""}</small></td>
+      <td><span class="tag ${lvlClass(p.level === "ok" ? "muted" : p.level)}">${esc(p.status || "–")}</span>${p.lastReason ? `<span class="why">Last exit ${esc(p.lastReason)}</span>` : ""}</td>
+      <td class="num ${p.restarts ? "hot" : "muted"}">${p.restarts}</td>
+      <td class="muted">${esc(p.node ? shortNode(p.node) : "–")}</td>
+      <td class="num muted">${p.lived != null ? fmtAge(p.lived) : "–"}</td>
+      <td class="num">${fmtAge(p.goneAgo)} ago</td>
+      <td class="muted">${p.live ? "A new pod with this name is running" : p.logs ? "Details · logs" : "Details"}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="empty">${goneData.error ? esc(goneData.error) : q || ns ? "No deleted pods match this search." : `No pod was deleted in the last ${plural(days, "day")}.`}</td></tr>`;
+  $("goneFoot").textContent = `Pods deleted or replaced in the last ${plural(days, "day")}. KubePulse keeps each one's last status, containers and events, `
+    + "and the logs of pods that were failing, restarting or shutting down. Set POD_HISTORY_DAYS to keep them longer.";
+}
+
 function renderPods() {
   const sel = $("nsSel"), names = [...new Set(data.pods.map((p) => p.namespace))].sort();
   sel.innerHTML = `<option value="">All namespaces</option>` + names.map((n) => `<option ${n === nsFilter ? "selected" : ""}>${esc(n)}</option>`).join("");
   const q = $("q").value.trim().toLowerCase(), ns = nsFilter;
+  $("goneCount").textContent = data.podHistory?.deleted || "";
+  $("goneWrap").hidden = !showGone;
+  $("podRows").closest(".card").hidden = showGone;
+  if (showGone) { loadGone(); return renderGone(q, ns); }
   const rank = { bad: 0, warn: 1, ok: 2 };
   const rows = data.pods.filter((p) => (!onlyBad || p.level !== "ok") && (!ns || p.namespace === ns)
       && (!q || [p.name, p.namespace, p.node].some((v) => v.toLowerCase().includes(q))))
@@ -1334,7 +1465,7 @@ function renderPods() {
       <td>${util(p.cpu, p.cpuReq, p.cpuLimit, fmtCpu)}</td>
       <td>${util(p.mem, p.memReq, p.memLimit, fmtMem)}</td>
       <td class="num muted">${fmtAge(p.age)}</td></tr>`).join("")
-    || `<tr><td colspan="7" class="empty">${onlyBad ? mascot("celebrate", 90) + "<b>All clear</b>No pod needs attention." : "No pods match this search."}</td></tr>`;
+    || `<tr><td colspan="7" class="empty">${onlyBad ? emptyIcon() + "<b>All clear</b>No pod needs attention." : "No pods match this search."}</td></tr>`;
 }
 
 function renderNodes() {
@@ -1419,6 +1550,14 @@ function findings() {
   data.nodes.filter((n) => !n.ready).forEach((n) => add("bad", `Node ${shortNode(n.name)} is not ready`, "Pods on it can't run until it recovers or is replaced.", { view: "nodes", label: "See nodes" }));
   data.nodes.filter((n) => n.ready && n.pressure?.length).forEach((n) => add("warn", `Node ${shortNode(n.name)} is under ${n.pressure.join(" and ").replace(/Pressure/g, " pressure").toLowerCase()}`,
     "Kubernetes may start evicting pods from it. Check which pods use the most memory or disk there.", { view: "nodes", label: "See nodes" }));
+  const nw = data.nodeWarn || {};
+  data.nodes.filter((n) => n.ready && !n.pressure?.length).forEach((n) => {
+    const mem = n.mem != null && n.memAlloc ? n.mem / n.memAlloc * 100 : 0, cpu = n.cpu != null && n.cpuAlloc ? n.cpu / n.cpuAlloc * 100 : 0;
+    if (nw.mem && mem >= nw.mem) add("warn", `Node ${shortNode(n.name)} is using ${Math.round(mem)}% of its memory`,
+      "Pods on it may be OOMKilled or evicted, and new pods may not fit. Move or shrink the biggest pods, or add a node.", { view: "nodes", label: "See nodes" });
+    if (nw.cpu && cpu >= nw.cpu) add("warn", `Node ${shortNode(n.name)} is using ${Math.round(cpu)}% of its CPU`,
+      "Pods on it are being slowed down. Spread the busiest pods out, or add a node.", { view: "nodes", label: "See nodes" });
+  });
 
   const nearLimit = data.pods.filter((p) => p.mem && p.memLimit && p.mem / p.memLimit >= 0.9);
   if (nearLimit.length) add("warn", `${plural(nearLimit.length, "pod")} using over 90% of their memory limit`,
@@ -1561,7 +1700,7 @@ function renderInsights() {
         <td class="num">${fmtCpu(r.cpuReq)} → ${fmtCpu(r.cpuUsed)}</td><td class="num">${fmtMem(r.memReq)} → ${fmtMem(r.memPeak)}</td>
         <td class="num save">${r.cpuWaste ? fmtCpu(r.cpuSuggest) + " CPU" : ""}${r.cpuWaste && r.memWaste ? " · " : ""}${r.memWaste ? fmtMem(r.memSuggest) : ""}</td></tr>`).join("")}</tbody></table></div>
       <div class="card-foot">Per pod. Based on CPU averaged and memory at its peak since KubePulse started, with 50% (CPU) and 30% (memory) headroom.</div>`
-    : `<div class="empty">${mascot("thumbs", 90)}<b>Nothing oversized</b>Requests look close to real usage. This needs about 5 minutes of data after KubePulse starts.</div>`;
+    : `<div class="empty">${emptyIcon()}<b>Nothing oversized</b>Requests look close to real usage. This needs about 5 minutes of data after KubePulse starts.</div>`;
 
   // Rollouts
   const rolls = data.rollouts || [];
@@ -1581,7 +1720,7 @@ function renderInsights() {
   $("churn").innerHTML = churn.length ? `<table class="mini-table"><thead><tr><th>Workload</th><th class="num">Replicas</th><th class="num">Pods created in 24h</th><th class="num">Typical lifespan</th></tr></thead><tbody>
     ${churn.map((r) => `<tr><td><b>${esc(ownerName(r.owner))}</b><small>${esc(r.namespace)} · ${esc(ownerKind(r.owner))}</small></td><td class="num">${r.replicas}</td>
       <td class="num hot">${r.created24h}</td><td class="num">${r.medianLife != null ? fmtAge(r.medianLife) : "–"}</td></tr>`).join("")}</tbody></table>`
-    : `<div class="empty">${mascot("cool", 90)}<b>No churn</b>No workload is replacing its pods unusually often.</div>`;
+    : `<div class="empty">${emptyIcon()}<b>No churn</b>No workload is replacing its pods unusually often.</div>`;
 
   // Certificates
   const certs = data.certs;
@@ -1646,8 +1785,7 @@ function renderWall(s) {
   $("wbStatus").className = `panel wb-status ${lvlClass(s.state)} ${s.state === "bad" && !calm ? "alarm" : ""}`;
   $("wbStatus").style.cssText = calm ? "--c:#bfbfff;--cf:#7d7aff" : "";
   const stale = data && freshness().stale;
-  $("wbStatus").innerHTML = `<div class="ring">${ring(s.healthyPct, 250, 16)}<div class="mid">${mascot(stale ? "sleep" : calm ? "working" : MOOD[s.state], 160)}</div></div>
-    <div style="font-size:22px;color:var(--muted);margin-top:10px"><b style="color:var(--ink);font-weight:600">${Math.floor(s.healthyPct)}%</b> of pods healthy</div>
+  $("wbStatus").innerHTML = `<div class="ring">${ring(s.healthyPct, 250, 16)}<div class="mid"><div><b style="font-size:64px">${Math.floor(s.healthyPct)}%</b><small style="font-size:16px">${stale ? "data is old" : "pods healthy"}</small></div></div></div>
     <div class="wb-word" ${calm ? 'style="color:#bfbfff"' : ""}>${calm ? "Maintenance" : s.word}</div><div class="wb-line">${esc(s.line)}</div>
     <div class="wb-stats"><div class="wb-stat"><b>${s.ready}<span style="font-size:20px;color:var(--muted)">/${data.nodes.length}</span></b><span>Nodes ready</span></div>
       <div class="wb-stat"><b>${data.pods.filter((p) => p.status === "Running").length}</b><span>Pods running</span></div>
@@ -1703,7 +1841,7 @@ function renderWall(s) {
       <div style="min-width:0"><b>${esc(i.title)}</b><div class="why">${esc(i.why)}</div><div class="where">${esc(i.where)}</div></div>
       <span class="age">${i.age != null ? fmtAge(i.age) : ""}</span></div>`).join("")
       + (inc.length > shown ? `<div class="muted" style="text-align:center;font-size:15px;padding-top:6px">+ ${inc.length - shown} more</div>` : "")
-    : `<div class="allclear"><div>${mascot("celebrate", 170)}<b>All clear</b>No incidents right now</div></div>`;
+    : `<div class="allclear"><div><span class="empty-ic wb-ok">${emptyIcon().replace('<span class="empty-ic">', "").replace("</span>", "")}</span><b>All clear</b>No incidents right now</div></div>`;
 
   const h = data.history || {}, c = data.cluster;
   const trend = (label, val, series, opts) => `<div class="trend"><div class="l"><span>${label}</span><b>${val}</b></div>${spark(series, opts)}</div>`;
@@ -2104,14 +2242,15 @@ function setView(v, push = true) {
 function syncUrl() {
   if (drawer) return;
   const p = new URLSearchParams();
-  if (view === "pods") { if (nsFilter) p.set("ns", nsFilter); if (onlyBad) p.set("problems", "1"); if ($("q").value.trim()) p.set("q", $("q").value.trim()); }
+  if (view === "pods") { if (nsFilter) p.set("ns", nsFilter); if (onlyBad) p.set("problems", "1"); if (showGone) p.set("deleted", "1"); if ($("q").value.trim()) p.set("q", $("q").value.trim()); }
   if (view === "events" && $("evq").value.trim()) p.set("q", $("evq").value.trim());
   history.replaceState(null, "", location.pathname + location.search + "#" + view + (p.size ? "?" + p : ""));
 }
 function applyUrl(hash) {
   const [v, qs] = hash.split("?"), p = new URLSearchParams(qs || "");
   if (v === "pods") {
-    nsFilter = p.get("ns") || ""; onlyBad = p.get("problems") === "1"; $("q").value = p.get("q") || "";
+    nsFilter = p.get("ns") || ""; onlyBad = p.get("problems") === "1"; showGone = p.get("deleted") === "1"; $("q").value = p.get("q") || "";
+    $("showGone").setAttribute("aria-pressed", showGone);
     $("onlyBad").setAttribute("aria-pressed", onlyBad);
   }
   if (v === "events") $("evq").value = p.get("q") || "";
@@ -2174,8 +2313,13 @@ async function loadDetail() {
     const pick = d.containers.find((c) => c.restarts > 0 || !c.ready) || d.containers.find((c) => !c.init) || d.containers[0];
     drawer.container = pick?.name;
     drawer.previous = !!pick && pick.restarts > 0 && pick.state.phase !== "running";
+    if (d.gone && pick) drawer.previous = drawer.previous && (d.savedLogs?.containers?.[pick.name] || []).includes("previous");
     const lvl = ["Running", "Succeeded", "Completed"].includes(d.status) ? "ok" : ["Pending", "ContainerCreating"].includes(d.status) ? "warn" : "bad";
-    $("dSub").innerHTML = `<span class="tag ${lvlClass(lvl)}">${esc(d.status)}</span>${esc(d.namespace)}${d.node ? " · " + esc(d.node) : ""} · ${fmtAge(d.age)} old`;
+    $("dSub").innerHTML = d.gone
+      ? `<span class="tag muted-c">Deleted</span>${esc(d.namespace)}${d.node ? " · " + esc(d.node) : ""} · deleted ${fmtAge(d.gone.ago)} ago`
+      : `<span class="tag ${lvlClass(lvl)}">${esc(d.status)}</span>${esc(d.namespace)}${d.node ? " · " + esc(d.node) : ""} · ${fmtAge(d.age)} old`;
+    document.querySelector('#tabs [data-tab="ai"]').hidden = !!d.gone;
+    if (d.gone && drawer.tab === "ai") drawer.tab = "overview";
     $("evBadge").textContent = d.events?.length || "";
     if (drawer.tab !== "ai") renderDrawer();
   } catch (e) {
@@ -2193,25 +2337,30 @@ function renderDrawer() {
 
 function renderPodOverview() {
   const d = drawer.detail, issues = diagnose(d);
+  const goneNote = d.gone ? `<div class="callout muted-c"><b>This pod was deleted ${fmtAge(d.gone.ago)} ago</b><p>It no longer exists in Kubernetes.
+    This is the last state KubePulse saw${d.gone.logsAt ? ", with the logs it saved" : ""}. Deleted pods are kept for ${plural(d.gone.days, "day")}.</p></div>` : "";
   const res = (c, k) => (c.requests[k] || c.limits[k]) ? `${c.requests[k] || "–"} / ${c.limits[k] || "no limit"}` : "not set";
-  $("dBody").innerHTML = `
+  $("dBody").innerHTML = `${goneNote}
     ${issues.map(([l, t, m]) => `<div class="callout ${lvlClass(l)}"><b>${esc(t)}</b><p>${esc(m)}</p></div>`).join("")
       || `<div class="callout ok-c"><b>No problems found</b><p>All containers are running and no warning events were recorded.</p></div>`}
-    ${issues.length && data?.aiEnabled ? `<div class="aicta"><div><b>Not sure why?</b>KubePulse can read the logs, the rollout, sibling pods, the node and the config, and tell you.</div>
+    ${issues.length && data?.aiEnabled && !d.gone ? `<div class="aicta"><div><b>Not sure why?</b>KubePulse can read the logs, the rollout, sibling pods, the node and the config, and tell you.</div>
       <button class="btn primary" data-go="ai">Diagnose</button></div>` : ""}
     <div class="sec">Details</div>
     <div class="facts">
       <div><span>Namespace</span><b>${esc(d.namespace)}</b></div><div><span>Node</span><b title="${esc(d.node)}">${esc(d.node || "Not scheduled")}</b></div>
       <div><span>Owner</span><b title="${esc(d.owner)}">${esc(d.owner || "–")}</b></div><div><span>Pod IP</span><b>${esc(d.ip || "–")}</b></div>
-      <div><span>CPU · memory now</span><b>${fmtCpu(d.usage?.cpu) || "–"} · ${fmtMem(d.usage?.mem) || "–"}</b></div><div><span>Age</span><b>${fmtAge(d.age)}</b></div>
+      <div><span>CPU · memory ${d.gone ? "last seen" : "now"}</span><b>${fmtCpu(d.usage?.cpu) || "–"} · ${fmtMem(d.usage?.mem) || "–"}</b></div><div><span>${d.gone ? "Lived" : "Age"}</span><b>${fmtAge(d.gone ? d.age - d.gone.ago : d.age)}</b></div>
     </div>
     ${(() => {
-      const row = data.pods.find((x) => x.namespace === d.namespace && x.name === d.name) || {};
+      const row = data.pods.find((x) => x.namespace === d.namespace && x.name === d.name) || d.row || {};
       const pk = (key) => (data.insights?.top24?.[key] || []).find((x) => x.namespace === d.namespace && x.name === d.name);
       const card = (title, used, req, lim, fmt, key) => `<div class="rescard"><h4>${title}</h4><div class="big">${used != null ? fmt(used) : "–"}</div>
         <div class="muted" style="font-size:12px">request ${req ? fmt(req) : "not set"} · limit ${lim ? fmt(lim) : "not set"}</div>
         ${util(used, req, lim, fmt, true)}${pk(key) ? `<div class="peak">Peak in 24h: <b>${fmt(pk(key).peak)}</b> · ${fmtAge(pk(key).peakAgo)} ago</div>` : ""}</div>`;
-      return `<div class="sec">Resources</div><div class="resgrid">${card("CPU", row.cpu, row.cpuReq, row.cpuLimit, fmtCpu, "cpu")}${card("Memory", row.mem, row.memReq, row.memLimit, fmtMem, "mem")}</div>`;
+      const mh = d.memHistory || [];
+      const memTrend = mh.length > 1 ? `<div class="sec">Memory before it was deleted</div><div class="rescard">${spark(mh.map((x) => x[1]), { max: row.memLimit || null })}
+        <div class="muted" style="font-size:12px">${fmtAge(Math.round(Date.now() / 1000 - mh[0][0]))} ago → deleted · peak ${fmtMem(Math.max(...mh.map((x) => x[1])))}${row.memLimit ? ` of ${fmtMem(row.memLimit)} limit` : ""}</div></div>` : "";
+      return `<div class="sec">Resources</div><div class="resgrid">${card("CPU", row.cpu, row.cpuReq, row.cpuLimit, fmtCpu, "cpu")}${card("Memory", row.mem, row.memReq, row.memLimit, fmtMem, "mem")}</div>${memTrend}`;
     })()}
     <div class="sec">Containers</div>
     ${d.containers.map((c) => {
@@ -2242,7 +2391,9 @@ function renderLogs() {
       <div class="seg" role="group" aria-label="Which run"><button data-prev="0" aria-pressed="${!drawer.previous}">Current</button><button data-prev="1" aria-pressed="${drawer.previous}">Crashed run</button></div>
       <span style="flex:1"></span><button class="btn" id="logCopy">Copy</button></div>
     <pre class="logs" id="logbox">Loading…</pre>
-    <div class="muted" style="font-size:12px">Last 100 lines, read-only, straight from the Kubernetes API.</div>`;
+    <div class="muted" style="font-size:12px">${d.gone ? (d.savedLogs ? `Saved by KubePulse ${fmtAge(d.savedLogs.ago)} ago, before the pod was deleted (last 200 lines).`
+      : "KubePulse didn't save logs for this pod. It saves the logs of pods that are failing, restarting or shutting down.")
+      : "Last 100 lines, read-only, straight from the Kubernetes API."}</div>`;
   loadLogs();
 }
 
@@ -2385,6 +2536,7 @@ $("q").addEventListener("input", () => { syncUrl(); data && renderPods(); });
 $("nsSel").addEventListener("change", (e) => { nsFilter = e.target.value; syncUrl(); data && renderPods(); });
 $("evq").addEventListener("input", () => { syncUrl(); data && renderEvents(); });
 $("onlyBad").addEventListener("click", toggleOnlyBad);
+$("showGone").addEventListener("click", () => { showGone = !showGone; $("showGone").setAttribute("aria-pressed", showGone); syncUrl(); if (showGone) loadGone(true); data && renderPods(); });
 $("copyLink").addEventListener("click", (e) => {
   syncUrl();
   navigator.clipboard?.writeText(location.href).then(() => { e.currentTarget.lastChild.textContent = "Link copied"; setTimeout(() => $("copyLink").lastChild.textContent = "Copy link", 1800); });

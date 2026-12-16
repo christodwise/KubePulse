@@ -28,6 +28,7 @@ Kubernetes. The screenshots use demo data.
 
 **Understand why a pod is failing**
 - Click any pod for a plain-language reason (OOMKilled, image pull errors, failed scheduling, crash loops), its events, and the logs of the current or **crashed** run
+- **Deleted pods stay viewable for 3 days**: when a pod is replaced or deleted, Pods → *Deleted pods* still opens it with its last status, containers, events, memory before it went, and the logs KubePulse saved (it saves the logs of pods that are failing, restarting or shutting down). Kept on the data volume, so a KubePulse restart doesn't lose them
 - **Diagnose** (AI) works like an on-call engineer. It reads the logs, checks the owning Deployment and its recent rollouts, compares sibling pods, checks the node, services / endpoints, the ConfigMaps and volumes the pod uses and the pod's own PostgreSQL activity (its app's connections, the queries it's running or waiting on, sessions it blocks, and the heaviest queries of its database user; needs `PG_URLS`), then reports the verdict, evidence, impact and the exact fix. Read-only; passwords, tokens and keys are removed before anything is sent
 - **Why memory grew**: for a pod that was OOM-killed or is near its memory limit, Diagnose doesn't stop at "raise the limit". It looks at memory over each run (from Prometheus when the cluster has one, else KubePulse's own samples), how much room is left after startup, when the restarts happened, the runtime's memory settings (`-Xmx`, `MaxRAMPercentage`, `NODE_OPTIONS`...), what the crashed run was logging (most repeated messages, with numbers and ids removed) and the app's queries that return many rows, then names the trigger: a leak, a burst, a startup footprint close to the limit, or an outside event
 
@@ -44,7 +45,7 @@ Kubernetes. The screenshots use demo data.
 **A daily or weekly digest in Mattermost** 📬: uptime, restarts (and which workloads), rollouts, what's broken right now, certificates and volumes running out, the busiest pods, waste worth fixing and a 🐘 **Databases** part (each server's peak connections over the period, replica lag now and the three heaviest queries of the last hour, values removed; left out when no database is monitored). Sent at `DIGEST_TIME` in `DIGEST_TIMEZONE`; **Send today's digest now** on the Events & alerts page
 
 **Get told when something breaks**
-- **Mattermost alerts** for failing pods, pods stuck pending or not ready, OOM kills, nodes going NotReady, certificates about to expire, volumes filling up, and recoveries. Each problem alerts once; flapping problems are held back. Every kind of problem has its own emoji (🧠 out of memory, 🔁 crash loop, 📦 image pull, ⏳ pending, 🖥️ node, 🔐 certificate, 💾 volume), and recoveries arrive as ✅ All clear 🎉. Alerts link straight to the pod in KubePulse and use readable reasons ("Startup probe failed: /actuator/health timed out", not raw messages with pod IPs). When a pod goes into **CrashLoopBackOff** or is **OOMKilled**, a short 🤖 **AI analysis** follows the alert: the likely cause, the log line that shows it, and the fix
+- **Mattermost alerts** for failing pods, pods stuck pending or not ready, OOM kills, **nodes** (not ready, memory / disk / PID pressure, CPU or memory above 90% for 3 minutes, almost out of pod slots, cordoned for a while), certificates about to expire, volumes filling up, and recoveries. Each problem alerts once; flapping problems are held back. Every kind of problem has its own emoji (🧠 out of memory, 🔁 crash loop, 📦 image pull, ⏳ pending, 🖥️ node, 🔐 certificate, 💾 volume), and recoveries arrive as ✅ All clear 🎉. Alerts link straight to the pod in KubePulse and use readable reasons ("Startup probe failed: /actuator/health timed out", not raw messages with pod IPs). When a pod goes into **CrashLoopBackOff** or is **OOMKilled**, a short 🤖 **AI analysis** follows the alert: the likely cause, the log line that shows it, and the fix
 - **Wallboard / NOC mode** for an office TV at `/wall`: big status with Kubi, a heartbeat line, the map, a 24-hour restart view and the **top CPU and memory users of the last 24 hours** rotating, active incidents, a 🐘 **database tile** per PostgreSQL server (up or down, connections used of the maximum, replica lag; amber or red on the same rules as the Databases page), and the whole screen turns red when something is critical. The public wallboard only gets those numbers and a problem count, never queries, app names or connection details. If the data goes stale, the board greys out behind a clear warning instead of showing old numbers as live
 - Optional **sound**: a monitor beep when a pod starts failing, a flatline when a node goes down, a chime when everything recovers. Browsers only allow audio after a click, so after a reload the wallboard shows *Tap to enable sound*
 
@@ -123,6 +124,9 @@ Set these in the Deployment in `kubepulse.yaml`. Every setting is optional.
 | `ALERT_RESOLVED` | `true` | Also post when a problem recovers |
 | `CERT_WARN_DAYS` | `14` | Alert when a certificate expires within this many days |
 | `PVC_WARN_PERCENT` | `85` | Alert when a volume is this full |
+| `NODE_CPU_WARN_PERCENT` | `90` | Alert when a node's CPU stays this busy for `ALERT_PENDING_MINUTES` (`0` = off) |
+| `NODE_MEM_WARN_PERCENT` | `90` | Alert when a node's memory stays this full for `ALERT_PENDING_MINUTES` (`0` = off) |
+| `POD_HISTORY_DAYS` | `3` | How long deleted pods (status, events, saved logs) stay viewable |
 | `PROMETHEUS_URL` | auto | Where to read volume usage. Found automatically (e.g. `prometheus-operated`); set it if yours has an unusual name |
 | `PVC_STATS` | `false` | Without Prometheus, read volume usage from the kubelet instead (see Permissions) |
 | `OPENAI_MODEL` | `gpt-4o-mini` | Model used for diagnosis |
@@ -252,7 +256,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -t <you>/kubepulse:<tag> 
 
 ## Limitations
 
-- Trend history, the uptime score, restarts, rollouts, each database's daily peak connections and the digest date are kept on a 1 GiB volume (`kubepulse-data`), so they survive restarts and the pod moving. The 7-day trend fills in as KubePulse runs
+- Trend history, the uptime score, restarts, rollouts, each database's daily peak connections, the digest date and **deleted pods** (`pods.json`, a few MB) are kept on a 1 GiB volume (`kubepulse-data`), so they survive restarts and the pod moving. The 7-day trend fills in as KubePulse runs
 - Rollouts are detected while KubePulse is running; a rollout that happens while it's down isn't recorded
 - One KubePulse per cluster
 - Certificate expiry comes from cert-manager only, because KubePulse doesn't read TLS Secrets

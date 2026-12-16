@@ -15,6 +15,7 @@ import json
 import os
 import re
 import secrets
+import signal
 import socket
 import ssl
 import struct
@@ -74,6 +75,9 @@ ALERT_COOLDOWN = int(env("ALERT_COOLDOWN_MINUTES", "30")) * 60
 ALERT_RESOLVED = env("ALERT_RESOLVED", "true").lower() == "true"
 CERT_WARN_DAYS = int(env("CERT_WARN_DAYS", "14"))
 PVC_WARN_PERCENT = int(env("PVC_WARN_PERCENT", "85"))
+NODE_CPU_WARN_PERCENT = int(env("NODE_CPU_WARN_PERCENT", "90"))      # 0 turns it off
+NODE_MEM_WARN_PERCENT = int(env("NODE_MEM_WARN_PERCENT", "90"))
+POD_HISTORY_DAYS = float(env("POD_HISTORY_DAYS", "3"))                # how long deleted pods stay viewable
 # Rollout tracking and the Mattermost digest
 DEPLOY_ALERTS = env("DEPLOY_ALERTS", "true").lower() == "true"          # post rollouts, and flag ones followed by crashes
 DIGEST = env("DIGEST", "daily").lower()                                  # daily, weekly or off
@@ -377,8 +381,10 @@ def build_snapshot():
         "cluster": cluster if cluster["cpuAlloc"] else None,
         "nodes": sorted(node_rows, key=lambda r: r["name"]),
         "pods": sorted(pod_rows, key=lambda r: (r["namespace"], r["name"])),
+        "nodeWarn": {"cpu": NODE_CPU_WARN_PERCENT, "mem": NODE_MEM_WARN_PERCENT},
         "warnings": recent_warnings(),
         "aiEnabled": bool(OPENAI_API_KEY),
+        "_pods": pods,   # raw pod objects for the deleted-pod archive; removed before publishing
     }
 
 
@@ -2220,7 +2226,22 @@ def current_usage(ns, name):
 
 
 def pod_detail(ns, name):
-    pod = k8s_get(f"/api/v1/namespaces/{ns}/pods/{name}")
+    try:
+        pod = k8s_get(f"/api/v1/namespaces/{ns}/pods/{name}")
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and ARCHIVE.has(ns, name):
+            return ARCHIVE.detail(ns, name)
+        raise
+    sel = quote(f"involvedObject.kind=Pod,involvedObject.name={name}")
+    events = k8s_get_optional(f"/api/v1/namespaces/{ns}/events?fieldSelector={sel}")
+    d = pod_detail_from(pod, events)
+    saved = ARCHIVE.saved_logs(ns, name)
+    if saved:
+        d["savedLogs"] = saved
+    return d
+
+
+def pod_detail_from(pod, events):
     meta, spec, status = pod["metadata"], pod.get("spec", {}), pod.get("status", {})
     statuses = {c["name"]: c for c in (status.get("initContainerStatuses") or []) + (status.get("containerStatuses") or [])}
     containers = []
@@ -2234,8 +2255,7 @@ def pod_detail(ns, name):
             "state": container_state(cs.get("state")),
             "last": container_state(cs["lastState"]) if cs.get("lastState", {}).get("terminated") else None,
         })
-    sel = quote(f"involvedObject.kind=Pod,involvedObject.name={name}")
-    events = k8s_get_optional(f"/api/v1/namespaces/{ns}/events?fieldSelector={sel}")
+    ns, name = meta["namespace"], meta["name"]
     cpu, mem = current_usage(ns, name)
     return {
         "namespace": ns,
@@ -2255,9 +2275,17 @@ def pod_detail(ns, name):
     }
 
 
-def pod_logs(ns, name, container, previous, tail=100):
+def pod_logs(ns, name, container, previous, tail=100, saved=False):
+    if saved:
+        return ARCHIVE.log_text(ns, name, container, previous)
     qs = f"container={quote(container)}&tailLines={tail}&limitBytes=262144" + ("&previous=true" if previous else "")
-    return k8s_get_text(f"/api/v1/namespaces/{ns}/pods/{name}/log?{qs}")
+    try:
+        return k8s_get_text(f"/api/v1/namespaces/{ns}/pods/{name}/log?{qs}")
+    except urllib.error.HTTPError as e:
+        # The pod is gone, or Kubernetes no longer has that run: fall back to what KubePulse saved
+        if e.code in (400, 404) and ARCHIVE.log_text(ns, name, container, previous, quiet=True) is not None:
+            return ARCHIVE.log_text(ns, name, container, previous)
+        raise
 
 
 def api_error(e):
@@ -2780,6 +2808,7 @@ class Alerter:
         self.active = {}     # key -> alert dict (+ since, notified)
         self.cooldown = {}   # key -> when it last resolved or last alerted (one-off alerts)
         self.restarts = {}   # (ns, name) -> restarts seen last poll
+        self.node_seen = {}  # node alert key -> first seen, for the pending wait
         self.started = False
         self.last_sent = self.last_error = None
         self.last_test = 0.0
@@ -2795,10 +2824,7 @@ class Alerter:
             if e["kind"] == "Pod":
                 latest[(e["namespace"], e["name"])] = friendly_event(e["message"])
         cur, oom = {}, []
-        for n in snap["nodes"]:
-            if not n["ready"]:
-                cur[("node", n["name"])] = {"kind": "node", "title": f"Node {n['name']}", "reason": "NotReady",
-                                            "level": "bad", "detail": ", ".join(n["pressure"]), "fields": {}}
+        cur.update(self._node_alerts(snap["nodes"]))
         seen = set()
         for p in snap["pods"]:
             pk = (p["namespace"], p["name"])
@@ -2835,6 +2861,54 @@ class Alerter:
                     "fields": {"Size": v["size"] or "-"}}
         cur.update(db_alerts(snap.get("databases")))
         return cur, oom
+
+    def _node_alerts(self, nodes):
+        """Not ready, pressure, sustained high CPU or memory, almost out of pod slots, cordoned for long.
+        Everything except "not ready" must last ALERT_PENDING before it counts, so a short spike stays quiet."""
+        now, raw = time.time(), {}
+        for n in nodes:
+            name = n["name"]
+            base = {"kind": "node", "title": f"Node {name}", "detail": "",
+                    "fields": {k: v for k, v in (("Role", n.get("roles")), ("Type", n.get("instanceType")), ("Zone", n.get("zone"))) if v}}
+            if not n["ready"]:
+                raw[("node", name)] = dict(base, reason="NotReady", level="bad",
+                                           detail="Pods on it can't run until it recovers or is replaced." +
+                                                  (f" Also under {', '.join(n['pressure'])}." if n["pressure"] else ""))
+                continue
+            for cond in n["pressure"]:
+                what = {"MemoryPressure": "Kubernetes may start evicting pods to free memory.",
+                        "DiskPressure": "The node disk is almost full; Kubernetes may evict pods and remove unused images.",
+                        "PIDPressure": "Too many processes are running on it.",
+                        "NetworkUnavailable": "Its network isn't set up, pods on it can't talk to others."}.get(cond, "")
+                label = {"MemoryPressure": "Memory pressure", "DiskPressure": "Disk pressure", "PIDPressure": "Process (PID) pressure",
+                         "NetworkUnavailable": "Network unavailable"}.get(cond, cond)
+                raw[("node", name, cond)] = dict(base, reason=label, level="bad" if cond == "NetworkUnavailable" else "warn", detail=what)
+            hist = NODE_HISTORY.get(name) or ()
+            need = max(1, ALERT_PENDING // POLL_SECONDS)
+            for i, (key, label, limit) in enumerate((("cpu", "CPU", NODE_CPU_WARN_PERCENT), ("mem", "Memory", NODE_MEM_WARN_PERCENT))):
+                recent = [h[i] for h in list(hist)[-need:]]
+                if limit and len(recent) >= need and all(v is not None and v >= limit for v in recent):
+                    used, alloc = (n["cpu"], n["cpuAlloc"]) if key == "cpu" else (n["mem"], n["memAlloc"])
+                    amount = f"{used:.1f} of {alloc:.1f} cores" if key == "cpu" else f"{fmt_bytes(used)} of {fmt_bytes(alloc)}"
+                    raw[("node", name, key)] = dict(
+                        base, reason=f"{label} at {recent[-1]:.0f}% for {fmt_age(len(recent) * POLL_SECONDS)}",
+                        level="bad" if recent[-1] >= 97 else "warn",
+                        detail=f"Using {amount}. " + ("Pods on it will be slowed down (throttled)." if key == "cpu"
+                                                       else "Pods on it may be OOMKilled or evicted; new pods may not fit."))
+            if n.get("podsAlloc") and n["pods"] >= n["podsAlloc"] * 0.95:
+                raw[("node", name, "pods")] = dict(base, reason=f"{n['pods']} of {n['podsAlloc']} pod slots used", level="warn",
+                                                   detail="New pods can't be scheduled on it once it is full.")
+            if not n["schedulable"]:
+                raw[("node", name, "cordon")] = dict(base, reason="Cordoned", level="warn",
+                                                     detail="New pods won't be scheduled on it. Uncordon it when maintenance is done.")
+        # The pending wait: first time seen -> must still be there ALERT_PENDING later (NotReady and sustained usage alert at once)
+        cur = {}
+        for k, v in raw.items():
+            first = self.node_seen.setdefault(k, now)
+            if len(k) == 2 or k[2] in ("cpu", "mem") or now - first >= ALERT_PENDING or not self.started or k in self.active:
+                cur[k] = v
+        self.node_seen = {k: t for k, t in self.node_seen.items() if k in raw}
+        return cur
 
     def check(self, snap):
         if not MATTERMOST_WEBHOOK_URL:
@@ -3035,7 +3109,7 @@ def wall_databases(dbs):
 def wallboard_view(snap):
     """Only what the wallboard shows: no logs, events, pod specs, certificates or alert settings."""
     return {
-        **{k: snap.get(k) for k in ("generatedAt", "pollSeconds", "clusterName", "metricsAvailable", "cluster", "error", "history", "maintenance")},
+        **{k: snap.get(k) for k in ("generatedAt", "pollSeconds", "clusterName", "metricsAvailable", "cluster", "error", "history", "maintenance", "nodeWarn")},
         "nodes": snap["nodes"],
         "pods": [{k: p.get(k) for k in WALL_POD_FIELDS} for p in snap["pods"]],
         "insights": {k: (snap.get("insights") or {}).get(k) for k in ("timeline", "top24")},
@@ -3064,13 +3138,234 @@ class Store:
 STORE = Store()
 
 
+# ---------- Deleted pods: keep what we saw for POD_HISTORY_DAYS, on the data volume ----------
+
+def _shift_ages(d, by):
+    """A saved pod detail was captured in the past: move its "how long ago" numbers to now."""
+    if by <= 0:
+        return d
+    if d.get("age") is not None:
+        d["age"] += by
+    for c in d.get("containers") or []:
+        for k in ("state", "last"):
+            if c.get(k) and c[k].get("age") is not None:
+                c[k]["age"] += by
+    for e in d.get("events") or []:
+        if e.get("age") is not None:
+            e["age"] += by
+    return d
+
+
+class PodArchive:
+    """Pods disappear from Kubernetes when they are replaced or deleted, and with them their logs and status.
+    KubePulse keeps the last pod object it saw, the logs of pods that crashed or were shutting down, and the
+    events, so a deleted pod can still be opened for POD_HISTORY_DAYS. Stored in DATA_DIR/pods.json."""
+    MAX_GONE = 3000          # pod records
+    MAX_WITH_LOGS = 500      # the newest this many deleted pods keep their logs; older ones keep the rest
+    LOG_LINES, LOG_BYTES = 200, 32768
+    RECAPTURE = 300          # a failing pod's logs are re-read at most every 5 minutes
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.live = {}       # (ns, name) -> (raw pod, row), the latest seen
+        self.logs = {}       # (ns, name) -> {"at", "containers": {name: {"current": text, "previous": text}}}
+        self.gone = {}       # (ns, name) -> {"goneAt", "capturedAt", "detail", "row", "mem"}
+        self.tried = {}      # (ns, name) -> last capture time
+        self.queue = deque()
+        self.queued = set()
+        self.wake = threading.Event()
+        self.dirty, self.saved_at = False, 0.0
+        self._load()
+
+    # --- persistence
+    def _load(self):
+        try:
+            state = json.loads((DATA_DIR / "pods.json").read_text())
+            keep = time.time() - POD_HISTORY_DAYS * 86400
+            self.gone = {(r["detail"]["namespace"], r["detail"]["name"]): r for r in state.get("gone", []) if r["goneAt"] > keep}
+            self.logs = {tuple(k.split("/", 1)): v for k, v in state.get("logs", {}).items()}
+        except Exception:
+            pass
+
+    def save(self, force=False):
+        if not (self.dirty and (force or time.time() - self.saved_at > 120)):
+            return
+        self.saved_at, self.dirty = time.time(), False
+        try:
+            with self.lock:
+                body = json.dumps({"gone": list(self.gone.values()), "logs": {f"{k[0]}/{k[1]}": v for k, v in self.logs.items()}})
+            tmp = DATA_DIR / "pods.json.tmp"
+            tmp.write_text(body)
+            tmp.replace(DATA_DIR / "pods.json")
+        except Exception:
+            pass  # no writable volume: memory only
+
+    # --- called by the poll loop with the raw pods and the snapshot rows
+    def update(self, raw_pods, rows):
+        now = time.time()
+        cur = {}
+        for p in raw_pods:
+            meta = p["metadata"]
+            meta.pop("managedFields", None)
+            (meta.get("annotations") or {}).pop("kubectl.kubernetes.io/last-applied-configuration", None)
+            cur[(meta["namespace"], meta["name"])] = p
+        rows = {(r["namespace"], r["name"]): r for r in rows}
+        with self.lock:
+            prev = self.live
+            self.live = {k: (p, rows.get(k)) for k, p in cur.items()}
+        for k, (p, row) in self.live.items():
+            if not row:
+                continue
+            old = prev.get(k, (None, None))[1]
+            restarted = old is not None and row["restarts"] > old["restarts"]
+            trouble = row["level"] == "bad" or row["status"] == "Terminating" or (row["restarts"] and k not in self.logs)
+            if restarted or (trouble and now - self.tried.get(k, 0) > self.RECAPTURE):
+                self._enqueue(("logs", k))
+        for k in set(prev) - set(cur):
+            raw, row = prev[k]
+            mem = [list(x) for x in INSIGHTS.memhist.get(k, ())]
+            self._enqueue(("gone", k, raw, row, mem, now))
+        # Retention
+        keep = now - POD_HISTORY_DAYS * 86400
+        with self.lock:
+            for k in [k for k, r in self.gone.items() if r["goneAt"] < keep]:
+                del self.gone[k]
+                self.dirty = True
+            if len(self.gone) > self.MAX_GONE:
+                for k in sorted(self.gone, key=lambda k: self.gone[k]["goneAt"])[:len(self.gone) - self.MAX_GONE]:
+                    del self.gone[k]
+            newest = sorted(self.gone, key=lambda k: -self.gone[k]["goneAt"])[:self.MAX_WITH_LOGS]
+            for k in [k for k in self.logs if k not in self.live and k not in newest and k not in self.queued]:
+                del self.logs[k]
+                self.dirty = True
+            self.tried = {k: t for k, t in self.tried.items() if k in self.live}
+        self.save()
+
+    def _enqueue(self, job):
+        k = job[1]
+        if job[0] == "logs" and (k in self.queued or len(self.queue) > 300):
+            return
+        self.queued.add(k)
+        self.queue.append(job)
+        self.wake.set()
+
+    # --- background worker: reads logs and events without slowing the poll
+    def loop(self):
+        while True:
+            self.wake.wait(30)
+            self.wake.clear()
+            while self.queue:
+                job = self.queue.popleft()
+                self.queued.discard(job[1])
+                try:
+                    self._capture_logs(job[1]) if job[0] == "logs" else self._bury(*job[1:])
+                except Exception as e:
+                    print(f"pod history: {job[0]} {job[1][0]}/{job[1][1]} failed: {api_error(e)[1]}", flush=True)
+                time.sleep(0.2)
+
+    def _capture_logs(self, k):
+        ns, name = k
+        raw = (self.live.get(k) or (None,))[0]
+        if not raw:
+            return
+        self.tried[k] = time.time()
+        statuses = {c["name"]: c for c in (raw.get("status", {}).get("initContainerStatuses") or []) +
+                    (raw.get("status", {}).get("containerStatuses") or [])}
+        old = (self.logs.get(k) or {}).get("containers", {})
+        out = {}
+        for c in (raw.get("spec", {}).get("initContainers") or []) + (raw.get("spec", {}).get("containers") or []):
+            cs = statuses.get(c["name"], {})
+            if not cs:
+                continue
+            entry = dict(old.get(c["name"], {}))
+            for previous in (False, True) if cs.get("restartCount") else (False,):
+                qs = f"container={quote(c['name'])}&tailLines={self.LOG_LINES}&limitBytes={self.LOG_BYTES}" + ("&previous=true" if previous else "")
+                try:
+                    entry["previous" if previous else "current"] = k8s_get_text(f"/api/v1/namespaces/{ns}/pods/{name}/log?{qs}")
+                except urllib.error.HTTPError:
+                    pass  # not started yet, or no previous run
+            if entry:
+                out[c["name"]] = entry
+        if out:
+            with self.lock:
+                self.logs[k] = {"at": time.time(), "containers": out}
+                self.dirty = True
+
+    def _bury(self, k, raw, row, mem, gone_at):
+        ns, name = k
+        sel = quote(f"involvedObject.kind=Pod,involvedObject.name={name}")
+        events = k8s_get_optional(f"/api/v1/namespaces/{ns}/events?fieldSelector={sel}")   # events outlive the pod by about an hour
+        if events is not None:
+            uid = raw["metadata"].get("uid")
+            events["items"] = [e for e in events["items"] if not uid or e.get("involvedObject", {}).get("uid") in (None, uid)]
+        detail = pod_detail_from(raw, events)
+        detail["usage"] = {"cpu": row.get("cpu") if row else None, "mem": row.get("mem") if row else None}
+        if row:
+            row = {kk: row.get(kk) for kk in ("status", "ready", "restarts", "cpu", "mem", "cpuReq", "cpuLimit", "memReq", "memLimit",
+                                               "lastReason", "level", "kind", "attention", "owner", "node")}
+        with self.lock:
+            self.gone[k] = {"goneAt": gone_at, "capturedAt": time.time(), "detail": detail, "row": row, "mem": mem[-360:]}
+            self.dirty = True
+
+    # --- reading
+    def has(self, ns, name):
+        return (ns, name) in self.gone
+
+    def detail(self, ns, name):
+        with self.lock:
+            r = self.gone[(ns, name)]
+            d = _shift_ages(json.loads(json.dumps(r["detail"])), time.time() - r["capturedAt"])
+            logs = self.logs.get((ns, name))
+        d["gone"] = {"at": r["goneAt"], "ago": int(time.time() - r["goneAt"]), "logsAt": logs["at"] if logs else None,
+                     "days": POD_HISTORY_DAYS}
+        d["row"] = r.get("row")
+        d["memHistory"] = r.get("mem") or []
+        d["savedLogs"] = self.saved_logs(ns, name)
+        return d
+
+    def saved_logs(self, ns, name):
+        logs = self.logs.get((ns, name))
+        if not logs:
+            return None
+        return {"at": logs["at"], "ago": int(time.time() - logs["at"]),
+                "containers": {c: sorted(v) for c, v in logs["containers"].items()}}
+
+    def log_text(self, ns, name, container, previous, quiet=False):
+        entry = (self.logs.get((ns, name)) or {}).get("containers", {}).get(container, {})
+        text = entry.get("previous" if previous else "current")
+        if text is None and not quiet:
+            raise BadRequest("KubePulse didn't save " + ("the crashed run's" if previous else "these") + " logs before the pod was deleted. "
+                             "It saves logs of pods that are failing, restarting or shutting down.")
+        return text
+
+    def list(self):
+        now = time.time()
+        with self.lock:
+            items = list(self.gone.values())
+        out = []
+        for r in sorted(items, key=lambda r: -r["goneAt"]):
+            d, row = r["detail"], r.get("row") or {}
+            out.append({"namespace": d["namespace"], "name": d["name"], "owner": d.get("owner") or "", "node": d.get("node") or "",
+                        "goneAgo": int(now - r["goneAt"]), "lived": d.get("age"),
+                        "status": row.get("status") or d.get("status"), "restarts": row.get("restarts") or 0,
+                        "lastReason": row.get("lastReason"), "level": row.get("level") or "ok", "attention": row.get("attention") or "",
+                        "logs": (d["namespace"], d["name"]) in self.logs, "live": (d["namespace"], d["name"]) in self.live})
+        return {"days": POD_HISTORY_DAYS, "pods": out}
+
+
+ARCHIVE = PodArchive()
+
+
 def poll_loop():
     while True:
         started = time.time()
         try:
             snap = build_snapshot()
+            raw_pods = snap.pop("_pods")
             record_history(snap)
+            ARCHIVE.update(raw_pods, snap["pods"])   # before INSIGHTS.update, which drops a deleted pod's memory samples
             INSIGHTS.update(snap)
+            snap["podHistory"] = {"days": POD_HISTORY_DAYS, "deleted": len(ARCHIVE.gone)}
             new_rollouts = ROLLOUTS.update(snap)
             snap["databases"] = DATABASES.view()
             ALERTS.check(snap)
@@ -3269,8 +3564,10 @@ class Handler(BaseHTTPRequestHandler):
             self._api(lambda: json.dumps(pod_detail(check_ns(q.get("ns")), check_name(q.get("name")))))
         elif url.path == "/api/logs":
             self._api(lambda: pod_logs(check_ns(q.get("ns")), check_name(q.get("name")),
-                                       check_name(q.get("container"), "container"), q.get("previous") == "1"),
+                                       check_name(q.get("container"), "container"), q.get("previous") == "1", saved=q.get("saved") == "1"),
                       "text/plain; charset=utf-8")
+        elif url.path == "/api/deleted-pods":
+            self._api(lambda: json.dumps(ARCHIVE.list()))
         elif url.path == "/api/investigation":
             def view():
                 job = JOBS.get(q.get("id", ""))
@@ -3341,6 +3638,14 @@ if __name__ == "__main__":
               f"set KUBEPULSE_USERS in the kubepulse-secrets Secret to choose your own)", flush=True)
     threading.Thread(target=poll_loop, daemon=True).start()
     threading.Thread(target=DATABASES.loop, daemon=True).start()
+    threading.Thread(target=ARCHIVE.loop, daemon=True).start()
+
+    def stop(*_):
+        # Kubernetes sends SIGTERM before replacing the pod: keep the latest history on the volume
+        INSIGHTS.save_now()
+        ARCHIVE.save(force=True)
+        os._exit(0)
+    signal.signal(signal.SIGTERM, stop)
     server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     server.daemon_threads = True
     server.serve_forever()

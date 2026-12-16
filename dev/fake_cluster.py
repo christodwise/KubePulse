@@ -196,7 +196,10 @@ class Kubernetes(BaseHTTPRequestHandler):
                                                                       "message": "kubelet has insufficient memory available"}],
                 "allocatable": {"cpu": "7910m", "memory": "29Gi"}, "nodeInfo": {"kubeletVersion": "v1.30.4"}}})
         if path == "/apis/metrics.k8s.io/v1beta1/nodes":
-            return self.send({"items": [{"metadata": {"name": n}, "usage": {"cpu": f"{random.randint(900, 3200)}m", "memory": f"{random.randint(5, 11)}Gi"}} for n in NODE_NAMES]})
+            # node-apps-1 runs hot on memory (93%), so the node alert shows up
+            return self.send({"items": [{"metadata": {"name": n}, "usage": {"cpu": f"{random.randint(900, 3200)}m",
+                                                                            "memory": "27Gi" if n == "node-apps-1" else f"{random.randint(5, 11)}Gi"}}
+                                        for n in NODE_NAMES]})
         if path == "/apis/metrics.k8s.io/v1beta1/pods":
             return self.send({"items": [{
                 "metadata": {"namespace": p["metadata"]["namespace"], "name": p["metadata"]["name"]},
@@ -267,6 +270,16 @@ class Kubernetes(BaseHTTPRequestHandler):
         self.send({"message": "not found " + path}, 404)
 
 
+    def do_DELETE(self):
+        # curl -X DELETE localhost:8911/api/v1/namespaces/prod/pods/<name>: the pod disappears, its events stay (like Kubernetes)
+        parts = urlparse(self.path).path.strip("/").split("/")
+        p = find(parts[3], parts[5]) if len(parts) == 6 and parts[4] == "pods" else None
+        if not p:
+            return self.send({"message": "not found"}, 404)
+        PODS.remove(p)
+        self.send(p)
+
+
 class Model(BaseHTTPRequestHandler):
     """A scripted OpenAI-compatible model: calls a few tools, then writes a report."""
     def log_message(self, *args):
@@ -320,6 +333,8 @@ class Webhook(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         print("mattermost:", body["text"].replace("\n", " / "), flush=True)
+        for a in body.get("attachments", []):
+            print("   ", a.get("title"), "|", a.get("text", "").split("\n")[0], flush=True)
         if HOOK_LOG:
             with open(HOOK_LOG, "a") as f:
                 f.write(json.dumps(body) + "\n")
