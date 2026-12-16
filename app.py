@@ -3107,12 +3107,17 @@ def wall_databases(dbs):
 
 
 def wallboard_view(snap):
-    """Only what the wallboard shows: no logs, events, pod specs, certificates or alert settings."""
+    """Only what the wallboard shows: no logs, events, pod specs, certificates, alert settings or rollout change details."""
     return {
         **{k: snap.get(k) for k in ("generatedAt", "pollSeconds", "clusterName", "metricsAvailable", "cluster", "error", "history", "maintenance", "nodeWarn")},
         "nodes": snap["nodes"],
         "pods": [{k: p.get(k) for k in WALL_POD_FIELDS} for p in snap["pods"]],
-        "insights": {k: (snap.get("insights") or {}).get(k) for k in ("timeline", "top24")},
+        "insights": {**{k: (snap.get("insights") or {}).get(k) for k in ("timeline", "top24")},
+                     "uptime": ((snap.get("insights") or {}).get("uptime") or [])[-1:]},
+        # Rollouts of the last day: which workload, its new image tag and how it's doing. No change details.
+        "rollouts": [{**{k: e.get(k) for k in ("namespace", "kind", "name", "status", "failing", "pods", "ago")},
+                      "tags": sorted({i.rsplit("/", 1)[-1].partition(":")[2] or "latest" for i in e.get("images") or []})}
+                     for e in snap.get("rollouts") or [] if e.get("ago", 1e9) < 86400][:8],
         "databases": wall_databases(snap.get("databases")),
         "public": True,
     }

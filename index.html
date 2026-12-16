@@ -965,6 +965,145 @@
     .side { flex-wrap: wrap; padding: 8px 16px; } .tabsbar { order: 5; width: 100%; }
   }
   @media (max-width: 820px) { .main { padding: 0 14px 32px; } .alertchip, .userchip { display: none; } .stage h2 { font-size: 30px; } }
+  /* ---------- Overview, part two: stats beside the 3D view, then the bento ---------- */
+  .stage { grid-template-columns: minmax(280px, 380px) minmax(0, 1fr) 230px; }
+  .stage-stats { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px 22px 64px 0; }
+  .stat { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--glass-strong) 70%, transparent); border: 1px solid var(--line); }
+  .stat .l { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
+  .stat .l span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat .v { font-size: 26px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2; }
+  .stat .v small { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .meter { height: 4px; border-radius: 3px; background: var(--fill); margin-top: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 3px; background: var(--c); box-shadow: 0 0 10px var(--c); transition: width .8s var(--spring); }
+  .legend3d { left: 50%; right: auto; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--glass-strong) 80%, transparent);
+              border: 1px solid var(--line); white-space: nowrap; flex-wrap: nowrap; }
+  .w-floor line { stroke: var(--floor); stroke-width: 1; }
+
+  .bento { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .b-live { grid-column: 1; grid-row: 1; } .b-kubi { grid-column: 2; grid-row: 1 / span 2; } .b-feed { grid-column: 3; grid-row: 1; }
+  .b-nodes { grid-column: 1; grid-row: 2; } .b-dbs { grid-column: 3; grid-row: 2; }
+  .bento.nodb .b-feed { grid-row: 1 / span 2; }
+  .livedot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok-fill); box-shadow: 0 0 10px var(--ok-fill); margin-right: 8px; vertical-align: 2px; animation: wpulse 1.6s infinite; }
+  .livechart { height: 210px; padding: 6px 12px 0; }
+  .livechart svg { display: block; width: 100%; height: 100%; }
+  .livechart .gl { stroke: var(--line); } .livechart .ax { fill: var(--faint); font-size: 10px; }
+  .livechart .lc { fill: none; stroke: var(--brand); stroke-width: 2; } .livechart .lm { fill: none; stroke: var(--brand-2); stroke-width: 2; }
+  .livechart .rs { fill: var(--bad-fill); }
+  .livechart .now.c { fill: var(--brand); filter: drop-shadow(0 0 6px var(--brand)); } .livechart .now.m { fill: var(--brand-2); filter: drop-shadow(0 0 6px var(--brand-2)); }
+  .chartlg { display: flex; gap: 16px; padding: 2px 16px 14px; font-size: 12px; color: var(--muted); }
+  .chartlg i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--c); margin-right: 6px; vertical-align: 3px; }
+  .chartlg i.d { width: 7px; height: 7px; border-radius: 50%; vertical-align: 1px; }
+
+  .b-kubi { padding: 18px 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 16%, transparent), var(--glass) 48%); border-color: color-mix(in srgb, var(--brand) 30%, transparent); }
+  .kubi-who { display: flex; align-items: center; gap: 10px; color: var(--brand); font-weight: 650; font-size: 12.5px; }
+  .kubi-who .av { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+  .kubi-who svg { width: 15px; height: 15px; }
+  .b-kubi h3 { margin: 14px 0 10px; font-size: 19px; line-height: 1.25; letter-spacing: -.02em; }
+  .b-kubi p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .chain { margin: 14px 0 16px; }
+  .step3 { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; padding-bottom: 14px; }
+  .step3::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 2px; width: 2px; background: var(--line-2); }
+  .step3:last-child { padding-bottom: 0; } .step3:last-child::before { display: none; }
+  .step3 i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--c);
+             background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+  .step3 b { display: block; font-weight: 600; font-size: 13.5px; }
+  .step3 span { display: block; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+  .step3 time { color: var(--faint); font-size: 12px; white-space: nowrap; }
+
+  .feed { padding: 6px 8px 10px; max-height: 330px; overflow-y: auto; }
+  .bento.nodb .feed { max-height: 560px; }
+  .fev { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; }
+  .fev.link { cursor: pointer; } .fev.link:hover { background: var(--fill-2); }
+  .fev > i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .fev b { display: block; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fev small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fev time { color: var(--faint); font-size: 12px; }
+  .nbars { display: grid; gap: 9px; padding: 12px 16px 16px; }
+  .nbar { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 12.5px; }
+  .nbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nbar .tr { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+  .nbar .tr i { display: block; height: 100%; border-radius: 3px; background: var(--c); box-shadow: 0 0 10px var(--c); transition: width .8s var(--spring); }
+  .nbar b { text-align: right; font-weight: 600; }
+  .dbrings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 12px 16px 16px; }
+  .dbr { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .dbr svg { width: 62px; height: 62px; flex: none; }
+  .dbr svg text { fill: var(--ink); font-size: 14px; font-weight: 650; }
+  .dbr b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dbr span { color: var(--muted); font-size: 12px; }
+
+  /* Top bar search and cluster badge */
+  .jump { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--fill-2); color: var(--faint); width: 240px; }
+  .jump:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+  .jump svg { width: 14px; height: 14px; flex: none; }
+  .jump input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 12.5px; }
+  .jump input::-webkit-search-cancel-button { display: none; }
+  .jump kbd { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line-2); background: none; padding: 0 5px; }
+  .clusterbadge { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; }
+  .clusterbadge .dot { box-shadow: 0 0 10px var(--cf); }
+  .clusterbadge.bad-c .dot { animation: wpulse 1.2s infinite; }
+  .clusterbadge b { font-weight: 600; }
+
+  @media (max-width: 1300px) { .stage { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); } .stage-stats { grid-column: 1 / -1; flex-direction: row; padding: 0 22px 60px; } .stage-stats .stat { flex: 1; }
+    .bento { grid-template-columns: 1fr 1fr; } .b-live, .b-kubi, .b-feed, .b-nodes, .b-dbs { grid-column: auto; grid-row: auto; } .b-live { grid-column: 1 / -1; } .jump { width: 180px; } }
+  @media (max-width: 1100px) { .stage { grid-template-columns: 1fr; } .stage-stats { flex-wrap: wrap; } .bento { grid-template-columns: 1fr; } .jump { display: none; } }
+
+  /* ---------- Wallboard layout: headline and 3D on the left, what matters on the right ---------- */
+  .wb-stage { grid-template-rows: auto minmax(0, 1fr) 54px; gap: 18px; padding: 26px 38px 22px; }
+  .wb-body { display: grid; grid-template-columns: minmax(0, 1fr) 620px; gap: 22px; min-height: 0; }
+  .wb-left { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+  .wb-headline { position: relative; z-index: 2; }
+  .wb-headline .statepill { font-size: 20px; padding: 6px 18px 6px 14px; gap: 12px; }
+  .wb-headline .statepill i { width: 11px; height: 11px; }
+  .wb-headline.bad-c .statepill i { animation: wpulse 1.1s infinite; }
+  .wb-headline.calm { --c: #bfbfff; --cf: #7d7aff; }
+  .wb-headline h1 { margin: 14px 0 4px; font-size: 60px; line-height: 1; letter-spacing: -.04em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wb-headline .why { font-size: 26px; font-weight: 600; color: var(--c); letter-spacing: -.015em; }
+  .wb-headline p { margin: 6px 0 0; font-size: 21px; color: var(--muted); }
+  .wb-centre { position: relative; min-height: 0; display: flex; flex-direction: column; }
+  .wb-rot { position: absolute; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+  .wb-centre .wb-map { flex: 1; min-height: 0; padding: 10px 0; }
+  .wb-centre #wbTrends { flex: 1; min-height: 0; padding-top: 36px; }
+  .wb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; position: relative; z-index: 2; }
+  .wk { padding: 14px 20px; border-radius: 18px; background: rgba(18, 20, 34, .72); border: 1px solid rgba(255, 255, 255, .07); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .wk span { color: var(--muted); font-size: 15px; }
+  .wk b { display: block; font-size: 44px; font-weight: 650; letter-spacing: -.035em; line-height: 1.1; white-space: nowrap; }
+  .wk b small { font-size: 18px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .wk .m { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .08); margin-top: 8px; overflow: hidden; }
+  .wk .m i { display: block; height: 100%; background: var(--c); box-shadow: 0 0 12px var(--c); transition: width .8s var(--spring); }
+  .wb-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: hidden; }
+  .wb-side .panel { padding: 16px 22px; flex: none; }
+  .wb-side .panel h2 { margin: 0 0 8px; font-size: 16px; }
+  .wb-side .panel h2 b { color: #eef0ff; font-weight: 600; }
+  .wb-att { flex: 1 1 auto !important; min-height: 0; overflow: hidden; }
+  .wb .issue { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; gap: 14px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .07); align-items: center; }
+  .wb .issue:first-child { border-top: 0; }
+  .wb .issue > i { align-self: stretch; border-radius: 3px; background: var(--cf); box-shadow: 0 0 12px var(--cf); }
+  .wb .issue b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wb .issue span { display: block; color: var(--muted); font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wb .issue em { font-style: normal; font-size: 15px; color: var(--muted); text-align: right; }
+  .wb .issue em strong { display: block; font-size: 28px; color: var(--c); letter-spacing: -.02em; }
+  .wb .more { color: var(--muted); font-size: 15px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wb .allclear { min-height: 160px; }
+  .wb .nbars { padding: 2px 0 0; gap: 7px; } .wb .nbar { grid-template-columns: 170px minmax(0, 1fr) 58px; font-size: 17px; } .wb .nbar b { font-size: 19px; } .wb .nbar .tr { height: 9px; }
+  .wb .dbrings { padding: 4px 0 0; } .wb .dbr svg { width: 62px; height: 62px; } .wb .dbr b { font-size: 18px; color: #eef0ff; } .wb .dbr span { font-size: 14.5px; }
+  .wb-rolls { display: grid; gap: 6px; }
+  .wb .roll { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 17px; }
+  .wb .roll b { font-weight: 600; } .wb .roll .v { font-family: var(--mono); font-size: 14.5px; color: var(--muted); } .wb .roll .st { color: var(--c); }
+  .wb-ticker { display: flex; align-items: center; min-width: 0; overflow: hidden; border-radius: 16px; background: rgba(18, 20, 34, .72); border: 1px solid rgba(255, 255, 255, .07); }
+  .wb-ticker .lbl { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 22px; font-weight: 650; font-size: 17px; height: 100%; border-right: 1px solid rgba(255, 255, 255, .07); }
+  .wb-ticker .lbl i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok-fill); box-shadow: 0 0 10px var(--ok-fill); animation: wpulse 1.4s infinite; }
+  .wb-track-wrap { flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .wb-track { display: inline-flex; gap: 56px; padding-left: 24px; white-space: nowrap; font-size: 18px; animation: tick 60s linear infinite; }
+  .wb-track span { display: inline-flex; align-items: center; gap: 10px; }
+  .wb-track span i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .wb-track time { color: var(--faint); }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  .wb.stale .wb-body, .wb.stale .wb-ticker { opacity: .3; filter: grayscale(.8); transition: opacity .6s; }
+  .wb-head .wb-clock small .dot { display: inline-block; }
+  .side { gap: 8px; } .tabsbar { flex: 0 1 auto; } .side .grow { min-width: 0; }
+  .userchip .linkbtn { white-space: nowrap; }
+  .jump { width: 210px; }
+  @media (max-width: 1600px) { .alertchip div, .side .lbl2 { display: none; } .alertchip { padding: 0 10px; height: 32px; } .jump { width: 170px; } }
 </style>
 </head>
 <body>
@@ -1008,11 +1147,14 @@
     <button class="nav" data-view="databases"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="10" cy="4.8" rx="6" ry="2.3"/><path d="M4 4.8v10.4c0 1.27 2.69 2.3 6 2.3s6-1.03 6-2.3V4.8"/><path d="M4 10c0 1.27 2.69 2.3 6 2.3s6-1.03 6-2.3"/></svg><span class="lbl">Databases</span><span class="badge" id="nb-db"></span></button>
     </nav>
     <div class="grow"></div>
+    <label class="jump"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+      <input id="jumpQ" type="search" placeholder="Find a pod or node" aria-label="Jump to a pod or node" autocomplete="off"><kbd id="jumpKey">⌘K</kbd></label>
+    <span class="clusterbadge muted-c" id="clusterBadge" title="Cluster health"><span class="dot"></span><b id="clusterName">cluster</b></span>
     <div class="alertchip" id="alertChip"><span class="dot"></span><div><b>Alerts off</b>Mattermost not set</div></div>
     <div class="userchip" id="userChip" hidden><span class="avatar" id="userAvatar"></span><div><b id="userName"></b>Signed in</div><button class="linkbtn" id="signOut">Sign out</button></div>
-    <button class="btn maintbtn" id="maintBtn" title="Pause alerts during planned work">🛠️ Maintenance</button>
+    <button class="btn maintbtn" id="maintBtn" title="Pause alerts during planned work">🛠️<span class="lbl2"> Maintenance</span></button>
     <div class="side-actions">
-      <button class="btn wbbtn" id="openWall" title="Fullscreen wallboard for a TV"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5"/></svg>Wallboard</button>
+      <button class="btn wbbtn" id="openWall" title="Fullscreen wallboard for a TV"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5"/></svg><span class="lbl2">Wallboard</span></button>
       <button class="btn icon" id="sound" aria-pressed="false" title="Sound alerts (s)"></button>
       <button class="btn icon" id="theme" title="Switch light or dark (t)"></button>
     </div>
@@ -1038,20 +1180,23 @@
           <div class="pills" id="healthPills"></div>
         </div>
         <div class="world" id="world" aria-label="Cluster in 3D: one platform per node, one block per pod"></div>
+        <div class="stage-stats" id="stageStats"></div>
         <div class="legend3d"><span class="ok-c"><i></i>Healthy</span><span class="warn-c"><i></i>Needs attention</span><span class="bad-c"><i></i>Failing</span><span>Taller block = closer to its memory limit · click a block to open the pod</span></div>
       </div>
-      <div class="hero">
-        <div class="card kpi" id="k-cpu"></div>
-        <div class="card kpi" id="k-mem"></div>
-        <div class="card kpi" id="k-pods"></div>
-        <div class="card kpi" id="k-att"></div>
+      <div class="bento" id="bento">
+        <div class="card b-live"><div class="card-h"><h2><span class="livedot"></span>Live load</h2><span class="muted" id="liveSub">last 3 hours</span></div>
+          <div class="livechart" id="liveChart"></div>
+          <div class="chartlg"><span style="--c:var(--brand)"><i></i>CPU</span><span style="--c:var(--brand-2)"><i></i>Memory</span><span style="--c:var(--bad-fill)"><i class="d"></i>Restarts</span></div></div>
+        <div class="card b-kubi" id="kubiCard"></div>
+        <div class="card b-feed"><div class="card-h"><h2><span class="livedot"></span>What's happening</h2><span class="muted">newest first</span><span class="grow"></span><button class="linkbtn" data-view="events">View all</button></div>
+          <div class="feed" id="feed"></div></div>
+        <div class="card b-nodes"><div class="card-h"><h2>Nodes</h2><span class="muted">memory used</span><span class="grow"></span><button class="linkbtn" data-view="nodes">Open</button></div>
+          <div class="nbars" id="nodeBars"></div></div>
+        <div class="card b-dbs" id="dbTile"><div class="card-h"><h2>Databases</h2><span class="muted">connections used</span><span class="grow"></span><button class="linkbtn" data-view="databases">Open</button></div>
+          <div class="dbrings" id="dbRings"></div></div>
       </div>
-      <div class="grid2">
-        <div class="card"><div class="card-h"><h2>Needs attention</h2><span class="badge" id="attCount"></span><span class="grow"></span><span class="muted">Click a pod to investigate</span></div>
-          <div class="list scroll" id="attention"></div></div>
-        <div class="card"><div class="card-h"><h2>Recent warnings</h2><span class="grow"></span><button class="linkbtn" data-view="events">View all</button></div>
-          <div class="list scroll" id="warnList"></div></div>
-      </div>
+      <div class="card"><div class="card-h"><h2>Needs attention</h2><span class="badge" id="attCount"></span><span class="grow"></span><span class="muted">Click a pod to investigate</span></div>
+        <div class="list" id="attention"></div></div>
     </section>
 
     <!-- Pods -->
@@ -1173,13 +1318,23 @@
     <button class="wb-sound" id="wbSound" aria-pressed="false">Sound off</button>
     <button class="wb-exit" id="closeWall" title="Exit (Esc)">Exit</button>
   </div>
-  <div class="wb-main">
-    <div class="panel wb-status" id="wbStatus"></div>
-    <div class="panel"><h2><span id="wbCenterTitle">Cluster map</span><span class="rot-dots" id="wbDots"><i class="on"></i><i></i></span></h2>
-      <div class="wb-map" id="wbMap"></div><div id="wbTrends" hidden></div></div>
-    <div class="panel wb-inc"><h2><span>Active incidents</span><span id="wbIncCount"></span></h2><div class="inc-list" id="wbInc"></div></div>
+  <div class="wb-body">
+    <section class="wb-left">
+      <div class="wb-headline" id="wbHead"></div>
+      <div class="wb-centre">
+        <div class="wb-rot"><span id="wbCenterTitle">Cluster</span><span class="rot-dots" id="wbDots"></span></div>
+        <div class="wb-map" id="wbMap"></div><div id="wbTrends" hidden></div>
+      </div>
+      <div class="wb-kpis" id="wbKpis"></div>
+    </section>
+    <aside class="wb-side">
+      <div class="panel wb-att"><h2><b>Needs attention</b><span id="wbIncCount"></span></h2><div id="wbInc"></div></div>
+      <div class="panel"><h2><b>Nodes</b><span>memory used</span></h2><div class="nbars" id="wbNodes"></div></div>
+      <div class="panel" id="wbDbPanel"><h2><b>Databases</b><span>connections used</span></h2><div class="dbrings" id="wbDbs"></div></div>
+      <div class="panel"><h2><b>Rollouts today</b><span id="wbRollN"></span></h2><div class="wb-rolls" id="wbRolls"></div></div>
+    </aside>
   </div>
-  <div class="wb-foot" id="wbFoot"></div>
+  <div class="wb-ticker"><span class="lbl"><i></i>Live</span><div class="wb-track-wrap"><div class="wb-track" id="wbTrack"></div></div></div>
 </div></div>
 
 <div class="modal" id="maintModal" hidden><form class="card" id="maintForm">
@@ -1462,6 +1617,8 @@ function summary() {
 // ---------- Rendering ----------
 
 function renderShell(s) {
+  $("clusterBadge").className = "clusterbadge " + lvlClass(s.state);
+  $("clusterName").textContent = data.clusterName || "cluster";
   $("nb-pods").textContent = s.att.length || "";
   $("nb-pods").className = "badge" + (s.bad.length ? " bad" : "");
   $("nb-nodes").textContent = data.nodes.length;
@@ -1472,6 +1629,7 @@ function renderShell(s) {
   $("nb-db").textContent = dbp.length || "";
   $("nb-db").className = "badge" + (dbp.some((f) => f.lvl === "bad") ? " bad" : "");
   const a = data.alerts || {};
+  $("alertChip").title = a.enabled ? (a.lastError ? "Alert delivery failing: check the webhook" : `Alerts on · Mattermost · ${a.active} active`) : "Alerts off: Mattermost not set";
   $("alertChip").innerHTML = a.enabled
     ? `<span class="dot pulse ${a.lastError ? "bad-c" : "ok-c"}"></span><div><b>${a.lastError ? "Alert delivery failing" : "Alerts on"}</b>${a.lastError ? "Check the webhook" : `Mattermost · ${a.active} active`}</div>`
     : `<span class="dot muted-c"></span><div><b>Alerts off</b>Mattermost not set</div>`;
@@ -1489,14 +1647,7 @@ function renderShell(s) {
 
 function renderOverview(s) {
   renderStage(s);
-  const h = data.history || {}, c = data.cluster;
-  const kpi = (id, label, value, sub, series, opts) => $(id).innerHTML = `<div class="l"><span>${label}</span></div><div class="v">${value}</div><div class="s">${sub}</div>${spark(series, opts)}`;
-  const cpuPct = c ? c.cpu / c.cpuAlloc * 100 : null, memPct = c ? c.mem / c.memAlloc * 100 : null;
-  kpi("k-cpu", "Cluster CPU", cpuPct == null ? "–" : `${cpuPct.toFixed(0)}<small>%</small>`, c ? `${fmtCpu(c.cpu)} of ${fmtCpu(c.cpuAlloc)} cores` : "metrics unavailable", h.cpu, { max: 100 });
-  kpi("k-mem", "Cluster memory", memPct == null ? "–" : `${memPct.toFixed(0)}<small>%</small>`, c ? `${fmtMem(c.mem)} of ${fmtMem(c.memAlloc)}` : "metrics unavailable", h.mem, { max: 100 });
-  kpi("k-pods", "Pods running", data.pods.filter((p) => p.status === "Running").length, `of ${data.pods.length} total`, h.running);
-  kpi("k-att", "Need attention", s.att.length, `${plural(s.restartsHour, "restart")} in the last hour`, h.attention, { bad: s.att.length > 0 });
-
+  renderStats(s); renderLive(); renderKubi(s); renderFeed(); renderNodeBars(); renderDbRings();
   $("attCount").textContent = s.att.length || "";
   const att = [...s.att].sort((a, b) => (a.level === "bad" ? 0 : 1) - (b.level === "bad" ? 0 : 1));
   // Recovered pods that restarted in the last hour: shown for context, not counted as problems
@@ -1509,10 +1660,123 @@ function renderOverview(s) {
   $("attention").innerHTML = (att.length ? att.map((p) => attRow(p, false)).join("") : `<div class="empty">${emptyIcon()}<b>All clear</b>No pod needs attention right now.</div>`)
     + (recent.length ? `<div class="sec" style="padding:12px 10px 4px">Recently restarted, now healthy</div>${recent.map((p) => attRow(p, true)).join("")}` : "");
 
-  $("warnList").innerHTML = warningsHtml((data.warnings || []).slice(0, 12));
   const w = $("world");
   w.dataset.shown = "1";
   w.innerHTML = world3d({ interactive: true });
+}
+
+// Stat cards beside the 3D view
+function renderStats(s) {
+  const c = data.cluster, cpu = c && c.cpuAlloc ? c.cpu / c.cpuAlloc * 100 : null, mem = c && c.memAlloc ? c.mem / c.memAlloc * 100 : null;
+  const up = data.insights?.uptime?.at(-1)?.score;
+  const stat = (label, right, v, unit, pct, col) => `<div class="stat" style="--c:${col}"><div class="l"><span>${label}</span><span>${right}</span></div>
+    <div class="v">${v}<small>${unit}</small></div>${pct != null ? `<div class="meter"><i style="width:${Math.min(100, pct)}%"></i></div>` : ""}</div>`;
+  $("stageStats").innerHTML = stat("CPU", c ? `${fmtCpu(c.cpu)} / ${fmtCpu(c.cpuAlloc)} cores` : "no metrics", cpu == null ? "–" : Math.round(cpu), cpu == null ? "" : "%", cpu, cpu >= 90 ? "var(--bad-fill)" : "var(--brand)")
+    + stat("Memory", c ? `${fmtMem(c.mem)} / ${fmtMem(c.memAlloc)}` : "no metrics", mem == null ? "–" : Math.round(mem), mem == null ? "" : "%", mem, mem >= 90 ? "var(--bad-fill)" : "var(--brand-2)")
+    + stat("Restarts", "last hour", s.restartsHour, oomCount() ? ` · ${oomCount()} out of memory` : "", Math.min(100, s.restartsHour * 5), s.restartsHour ? "var(--bad-fill)" : "var(--ok-fill)")
+    + (up != null ? stat("Uptime", "today", up.toFixed(1), "%", up, up >= 99 ? "var(--ok-fill)" : "var(--warn-fill)") : "");
+}
+const oomCount = () => data.pods.filter((p) => p.lastReason === "OOMKilled" && p.lastExitAge != null && p.lastExitAge < 3600).length;
+
+// CPU and memory for the last 3 hours, a dot wherever pods restarted
+function renderLive() {
+  const h = data.history || {}, el = $("liveChart"), W = el.clientWidth || 600, H = el.clientHeight || 200;
+  const n = (h.t || []).length;
+  if (n < 2) { el.innerHTML = '<div class="empty">Collecting the first minutes of data…</div>'; return; }
+  const L = 34, R = 8, T = 10, B = 20, x = (i) => L + i / (n - 1) * (W - L - R), y = (v) => T + (1 - (v ?? 0) / 100) * (H - T - B);
+  const line = (a) => a.map((v, i) => v == null ? null : `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).filter(Boolean).map((p, i) => (i ? "L" : "M") + p).join("");
+  const area = (a) => `${line(a)}L${x(n - 1).toFixed(1)} ${y(0)}L${x(0).toFixed(1)} ${y(0)}Z`;
+  let g = "";
+  [25, 50, 75, 100].forEach((v) => g += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 3}" text-anchor="end">${v}%</text>`);
+  const t0 = h.t[0], t1 = h.t[n - 1];
+  for (let k = 0; k <= 4; k++) { const t = t0 + (t1 - t0) * k / 4; g += `<text class="ax" x="${(L + k / 4 * (W - L - R)).toFixed(1)}" y="${H - 4}" text-anchor="${k ? k === 4 ? "end" : "middle" : "start"}">${new Date(t * 1000).toTimeString().slice(0, 5)}</text>`; }
+  const dots = (h.restarts || []).map((r, i) => i && r > h.restarts[i - 1] ? `<circle class="rs" cx="${x(i).toFixed(1)}" cy="${(y(h.mem[i]) - 9).toFixed(1)}" r="3.5"><title>${r - h.restarts[i - 1]} restart(s) at ${new Date(h.t[i] * 1000).toTimeString().slice(0, 5)}</title></circle>` : "").join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>
+      <linearGradient id="lgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".32"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient>
+      <linearGradient id="lgM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand-2)" stop-opacity=".26"/><stop offset="1" stop-color="var(--brand-2)" stop-opacity="0"/></linearGradient></defs>${g}
+    <path d="${area(h.mem)}" fill="url(#lgM)"/><path class="lm" d="${line(h.mem)}"/><path d="${area(h.cpu)}" fill="url(#lgC)"/><path class="lc" d="${line(h.cpu)}"/>${dots}
+    <circle class="now c" cx="${x(n - 1)}" cy="${y(h.cpu[n - 1])}" r="4"/><circle class="now m" cx="${x(n - 1)}" cy="${y(h.mem[n - 1])}" r="4"/></svg>`;
+  $("liveSub").textContent = `last ${fmtAge(t1 - t0)} · every ${data.pollSeconds || 20}s`;
+}
+
+// Kubi traces the cause from what KubePulse already knows: the rollout, the exit reason, the pods, the node
+function causeChain(top) {
+  const p = top.pod, steps = [];
+  const roll = p.owner ? (data.rollouts || []).find((e) => e.namespace === p.namespace && `${e.kind}/${e.name}` === p.owner && e.ago < 86400) : null;
+  if (roll) steps.push({ lvl: "brand", t: `Rollout${roll.revision ? " to revision " + roll.revision : ""}`, d: (roll.changes || []).slice(0, 2).join(" · ") || roll.images?.join(", ") || "", ago: roll.ago });
+  const cap = p.memLimit, oom = p.lastReason === "OOMKilled";
+  if (oom) steps.push({ lvl: "warn", t: cap ? `Memory reached its ${fmtMem(cap)} limit` : "Ran out of memory", d: p.mem != null ? `using ${fmtMem(p.mem)} now${cap ? `, ${Math.round(p.mem / cap * 100)}% of the limit` : ""}` : "", ago: p.lastExitAge });
+  else if (p.lastReason) steps.push({ lvl: "warn", t: `Last run ended: ${p.lastReason}`, d: "", ago: p.lastExitAge });
+  const sib = p.owner ? data.pods.filter((q) => q.owner === p.owner) : [p], badSib = sib.filter((q) => q.level !== "ok");
+  const restarts = badSib.reduce((a, q) => a + (q.restarts || 0), 0);
+  steps.push({ lvl: "bad", t: `${p.attention || p.status}${restarts ? `, ${plural(restarts, "restart")}` : ""}`, d: `${badSib.length} of ${plural(sib.length, "pod")} affected`, ago: p.stateAge });
+  const node = data.nodes.find((n) => n.name === p.node), ns = node ? nodeStatus(node) : null;
+  if (ns && ns[1] !== "ok") steps.push({ lvl: "warn", t: `${shortNode(node.name)}: ${ns[0].toLowerCase()}`, d: node.memAlloc ? `memory ${Math.round(node.mem / node.memAlloc * 100)}% used` : "", ago: null });
+  const tag = roll?.images?.[0]?.split(":")[1];
+  const title = roll && oom ? `Since ${tag ? tag : "its last rollout"}, ${top.title} runs out of memory.` : oom ? `${top.title} keeps running out of memory.`
+    : roll ? `${top.title} started failing after its rollout.` : `${top.title}: ${p.attention || p.status}.`;
+  return { steps, title, roll };
+}
+
+function renderKubi(s) {
+  const top = topIssue(s), el = $("kubiCard");
+  const head = (txt) => `<div class="kubi-who"><span class="av"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.4 3.4l2.1 2.1M10.5 10.5l2.1 2.1M3.4 12.6l2.1-2.1M10.5 5.5l2.1-2.1"/></svg></span>${txt}</div>`;
+  if (!top?.pod) {
+    const rolls = (data.rollouts || []).filter((e) => e.ago < 86400);
+    el.innerHTML = head(top ? "Kubi is watching" : "Kubi has nothing to trace") + `<h3>${top ? esc(top.title + ": " + top.why) : "Everything is running fine."}</h3>
+      <p>${rolls.length ? `${plural(rolls.length, "rollout")} in the last day, ${rolls.filter((e) => e.failing).length ? "some with failing pods" : "all healthy"}.` : "No rollouts in the last day."} Kubi traces the cause here as soon as a workload starts failing.</p>`;
+    return;
+  }
+  const { steps, title, roll } = causeChain(top), p = top.pod;
+  const undo = roll && roll.kind !== "CronJob" ? `kubectl -n ${roll.namespace} rollout undo ${roll.kind.toLowerCase()}/${roll.name}` : "";
+  el.innerHTML = head("Kubi traced the cause") + `<h3>${esc(title)}</h3>
+    <div class="chain">${steps.map((st, i) => `<div class="step3" style="--c:var(--${st.lvl === "brand" ? "brand" : st.lvl + "-fill"})"><i>${i + 1}</i>
+      <div><b>${esc(st.t)}</b>${st.d ? `<span>${esc(st.d)}</span>` : ""}</div><time>${st.ago != null ? fmtAge(st.ago) + " ago" : "now"}</time></div>`).join("")}</div>
+    <div class="stage-acts">${data.aiEnabled ? `<button class="btn primary" data-investigate="1" ${podAttrs(p.namespace, p.name)}>✦ Ask Kubi why</button>` : ""}
+      <button class="btn" data-logs="1" ${podAttrs(p.namespace, p.name)}>Show the logs</button>
+      ${undo ? `<button class="btn" data-copy="${esc(undo)}" title="${esc(undo)}">Copy rollback command</button>` : ""}</div>`;
+}
+
+// Events, rollouts and recoveries in one stream
+function renderFeed() {
+  const items = [];
+  (data.warnings || []).slice(0, 30).forEach((e) => items.push({ age: e.age, lvl: /OOM|BackOff|Failed|Kill|Evict|NotReady/i.test(e.reason) ? "bad" : "warn",
+    t: `${e.name} · ${e.reason}`, d: e.message, pod: e.kind === "Pod" && e.namespace ? [e.namespace, e.name] : null }));
+  (data.rollouts || []).filter((e) => e.ago < 86400).forEach((e) => items.push({ age: e.ago, lvl: "brand", t: `Rollout ${e.name}`, d: `${e.namespace} · ${(e.changes || [])[0] || ""}${e.failing ? ` · ${e.failing} failing` : ""}` }));
+  data.pods.filter((p) => p.kind === "restarted").forEach((p) => items.push({ age: p.lastExitAge, lvl: "ok", t: `${p.name} recovered`, d: `${p.namespace} · ${p.attention}`, pod: [p.namespace, p.name] }));
+  items.sort((a, b) => (a.age ?? 1e9) - (b.age ?? 1e9));
+  $("feed").innerHTML = items.length ? items.slice(0, 14).map((i) => `<div class="fev ${i.pod ? "link" : ""}" style="--c:var(--${i.lvl === "brand" ? "brand" : i.lvl + "-fill"})" ${i.pod ? podAttrs(i.pod[0], i.pod[1]) : ""}>
+      <i></i><div><b>${esc(i.t)}</b><small>${esc(i.d || "")}</small></div><time>${i.age != null ? fmtAge(i.age) : ""}</time></div>`).join("")
+    : `<div class="empty">${emptyIcon()}<b>Quiet</b>No warnings, rollouts or recoveries in the last hour.</div>`;
+}
+
+function renderNodeBars() {
+  $("nodeBars").innerHTML = [...data.nodes].sort((a, b) => (b.mem / b.memAlloc || 0) - (a.mem / a.memAlloc || 0)).slice(0, 8).map((n) => {
+    const pc = n.mem != null && n.memAlloc ? n.mem / n.memAlloc * 100 : null, [st, lvl] = nodeStatus(n);
+    const col = !n.ready ? "var(--bad-fill)" : pc >= 90 ? "var(--bad-fill)" : pc >= 80 || lvl !== "ok" ? "var(--warn-fill)" : "var(--brand-2)";
+    return `<div class="nbar" style="--c:${col}" title="${esc(n.name)} · ${esc(st)}"><span>${esc(shortNode(n.name))}</span><div class="tr"><i style="width:${pc ?? 0}%"></i></div><b>${pc == null ? "–" : Math.round(pc) + "%"}</b></div>`;
+  }).join("") + (data.nodes.length > 8 ? `<div class="muted" style="font-size:12px">+ ${data.nodes.length - 8} more</div>` : "");
+}
+
+function dbRing(pct, col) {
+  const c = 2 * Math.PI * 26, v = Math.max(0, Math.min(100, pct ?? 0));
+  return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--fill)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>
+    <text x="32" y="37" text-anchor="middle">${pct == null ? "–" : Math.round(pct) + "%"}</text></svg>`;
+}
+function dbRingsHtml(dbs, t) {
+  return dbs.slice(0, 4).map((d) => {
+    const probs = typeof dbServerProblems === "function" ? dbServerProblems(d, t) : [], n = Math.max(probs.length, d.problems || 0);
+    const lvl = d.up === false || probs.some((p) => p.lvl === "bad") ? "bad" : n ? "warn" : "ok";
+    const pc = d.connPercent, col = lvl === "bad" ? "var(--bad-fill)" : pc >= (t.connPercent || 85) || lvl === "warn" ? "var(--warn-fill)" : d.replica ? "var(--brand-2)" : "var(--ok-fill)";
+    const sub = d.up === false ? "Down" : `${d.replica ? "Replica" : "Primary"}${d.replica && d.lag != null ? ` · ${d.lag < 1 ? "<1s" : fmtAge(Math.round(d.lag))} behind` : ""}${n ? ` · ${plural(n, "problem")}` : " · healthy"}`;
+    return `<div class="dbr">${dbRing(pc, col)}<div><b>${esc(d.name)}</b><span>${esc(sub)}</span></div></div>`;
+  }).join("") + (dbs.length > 4 ? `<div class="muted" style="font-size:12px">+ ${dbs.length - 4} more</div>` : "");
+}
+function renderDbRings() {
+  const dbs = data.databases?.enabled ? data.databases.instances || [] : [];
+  $("dbTile").hidden = !dbs.length;
+  $("bento").classList.toggle("nodb", !dbs.length);
+  if (dbs.length) $("dbRings").innerHTML = dbRingsHtml(dbs, data.databases.thresholds || {});
 }
 
 // The one thing to look at first: a node that is down, else the worst failing workload
@@ -1559,7 +1823,7 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
   let gx = 0, gy = 0, depth = 0, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   const see = ([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
   const plats = [], pods = [], labels = [];
-  let i = 0;
+  let i = 0, ex = 0, ey = 0;
   groups.forEach((g, gi) => {
     const list = [...g.pods].sort((a, b) => rank[a.level] - rank[b.level]);
     const cols = Math.max(3, Math.ceil(Math.sqrt(list.length * 1.25))), rows = Math.max(2, Math.ceil(list.length / cols));
@@ -1589,7 +1853,7 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
     });
     const L = iso(x0 + cols, y0 + rows, t);
     labels.push({ x: L[0], y: L[1], name: g.n ? shortNode(g.n.name) : "Unscheduled", st, lvl, memPct });
-    depth = Math.max(depth, rows);
+    depth = Math.max(depth, rows); ex = Math.max(ex, x0 + cols); ey = Math.max(ey, y0 + rows);
     gx += cols + 3;
     if ((gi + 1) % perRow === 0) { gx = 0; gy += depth + 4; depth = 0; }
   });
@@ -1604,7 +1868,10 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
   const vb = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2];
   const lab = labels.map((l) => `<text class="w-label" x="${l.x.toFixed(1)}" y="${(l.y + fs * 1.9).toFixed(1)}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(l.name)}`
     + `<tspan class="s ${l.lvl === "ok" ? "" : l.lvl}" dx="${(fs * .6).toFixed(1)}">${esc(l.text)}</tspan></text>`).join("");
-  return `<svg class="w3d" viewBox="${vb.map((v) => v.toFixed(1)).join(" ")}" preserveAspectRatio="xMidYMid meet">${plats.join("")}${pods.map((p) => p.svg).join("")}${lab}</svg>`;
+  let floor = "";
+  for (let k = -4; k <= ex + 4; k += 2) { const a = iso(k, -4), b = iso(k, ey + 4); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
+  for (let k = -4; k <= ey + 4; k += 2) { const a = iso(-4, k), b = iso(ex + 4, k); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
+  return `<svg class="w3d" viewBox="${vb.map((v) => v.toFixed(1)).join(" ")}" preserveAspectRatio="xMidYMid meet"><g class="w-floor">${floor}</g>${plats.join("")}${pods.map((p) => p.svg).join("")}${lab}</svg>`;
 }
 
 function warningsHtml(list) {
@@ -1703,7 +1970,7 @@ function timelineSvg(tl, tall) {
   const marks = (data.rollouts || []).map((e) => {
     const at = Date.now() / 1000 - e.ago, x = (at - tl.start) / (n * tl.bucketSeconds) * W;
     return x < 0 || x > W ? "" : `<g class="rmark"><line x1="${x}" x2="${x}" y1="4" y2="${base}" stroke="var(--brand)" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <circle cx="${x}" cy="6" r="4" fill="var(--brand)"><title>Rollout: ${esc(e.namespace)}/${esc(e.name)} · ${esc(e.changes[0])}</title></circle></g>`;
+      <circle cx="${x}" cy="6" r="4" fill="var(--brand)"><title>Rollout: ${esc(e.namespace)}/${esc(e.name)} · ${esc((e.changes || [])[0] || (e.tags || []).join(", "))}</title></circle></g>`;
   }).join("");
   return `<svg class="tlsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${marks}<line class="gl" x1="0" x2="${W}" y1="${base}" y2="${base}" style="stroke-dasharray:none"/>${bars}</svg>`;
 }
@@ -1979,58 +2246,101 @@ function renderWall(s) {
   $("wbEcg").style.visibility = m ? "hidden" : "";
   if (m) $("wbMaint").textContent = `🛠️ Maintenance ${m.indefinite ? "until stopped" : "until " + timeStr(m.until)}${m.namespaces.length ? " · " + m.namespaces.join(", ") : ""}${m.reason ? " · " + m.reason : ""}`;
   $("wbEcg").className = "ecg " + lvlClass(s.state);
-  $("wbStatus").className = `panel wb-status ${lvlClass(s.state)} ${s.state === "bad" && !calm ? "alarm" : ""}`;
-  $("wbStatus").style.cssText = calm ? "--c:#bfbfff;--cf:#7d7aff" : "";
-  const stale = data && freshness().stale;
-  $("wbStatus").innerHTML = `<div class="ring">${ring(s.healthyPct, 250, 16)}<div class="mid"><div><b style="font-size:64px">${Math.floor(s.healthyPct)}%</b><small style="font-size:16px">${stale ? "data is old" : "pods healthy"}</small></div></div></div>
-    <div class="wb-word" ${calm ? 'style="color:#bfbfff"' : ""}>${calm ? "Maintenance" : s.word}</div><div class="wb-line">${esc(s.line)}</div>
-    <div class="wb-stats"><div class="wb-stat"><b>${s.ready}<span style="font-size:20px;color:var(--muted)">/${data.nodes.length}</span></b><span>Nodes ready</span></div>
-      <div class="wb-stat"><b>${data.pods.filter((p) => p.status === "Running").length}</b><span>Pods running</span></div>
-      <div class="wb-stat"><b class="${s.att.length ? "hot" : ""}">${s.att.length}</b><span>Need attention</span></div>
-      <div class="wb-stat"><b>${s.restartsHour}</b><span>Restarts, last hour</span></div></div>`;
+  const stale = freshness().stale;
 
-  // Centre panel rotates between the live map and a 24-hour view
-  $("wbCenterTitle").textContent = [`Cluster map · ${plural(data.pods.length, "pod")}`, "Last 24 hours", "Top resources · last 24 hours"][wbPage];
+  // Headline: the one thing to look at
+  const top = topIssue(s), nodesDown = data.nodes.length - s.ready;
+  const pill = calm ? "Maintenance" : s.state === "ok" ? "All healthy" : nodesDown ? `${plural(nodesDown, "node")} down`
+    : s.bad.length ? `${plural(s.bad.length, "pod")} failing` : `${plural(s.att.length, "pod")} need attention`;
+  $("wbHead").className = "wb-headline " + (calm ? "calm" : lvlClass(s.state));
+  $("wbHead").innerHTML = `<span class="statepill"><i></i>${esc(pill)}</span>
+    <h1>${esc(top ? top.title : calm ? "Planned work in progress" : "Everything is running fine")}</h1>
+    ${top ? `<div class="why">${esc(top.why)}</div>` : ""}<p>${esc(stale ? "Data is old, see the warning" : s.line)}</p>`;
+
+  // Centre rotates: the cluster in 3D, the last 24 hours, the top resource users
+  $("wbCenterTitle").textContent = [`Cluster · ${plural(data.nodes.length, "node")} · ${plural(data.pods.length, "pod")}`, "Last 24 hours", "Top resources · last 24 hours"][wbPage];
   $("wbDots").innerHTML = [0, 1, 2].map((i) => `<i class="${i === wbPage ? "on" : ""}"></i>`).join("");
   $("wbMap").hidden = !!wbPage; $("wbTrends").hidden = !wbPage;
   if (wbPage === 2) {
-    const top = data.insights?.top24 || {};
-    const list = (title, rows, fmt) => `<div><h3>${title}</h3>${(rows || []).slice(0, 7).map((r) => {
+    const tp = data.insights?.top24 || {};
+    const list = (title, rows, fmt) => `<div><h3>${title}</h3>${(rows || []).slice(0, 6).map((r) => {
       const base = r.limit || r.req, pc = base ? r.peak / base * 100 : null, lvl = r.limit ? pctLevel(pc) : "";
       return `<div class="wb-trow"><div class="n" title="${esc(r.name)}">${esc(r.owner ? ownerName(r.owner) : r.name)}<small>${esc(r.namespace)} · ${esc(r.name.slice(-5))} · now ${fmt(r.now)}</small></div>
         <div>${pc != null ? `<div class="ub"><i class="${lvl}" style="width:${Math.min(100, pc)}%"></i></div><div class="ul">${Math.round(pc)}% of ${r.limit ? "limit" : "request"}</div>` : '<div class="ul">no request or limit</div>'}</div>
         <div class="v">${fmt(r.peak)}</div></div>`;
     }).join("") || '<div class="muted">Collecting usage…</div>'}</div>`;
-    $("wbTrends").innerHTML = `<div class="wb-top">${list("CPU · peak", top.cpu, fmtCpu)}${list("Memory · peak", top.mem, fmtMem)}</div>`;
+    $("wbTrends").innerHTML = `<div class="wb-top">${list("CPU · peak", tp.cpu, fmtCpu)}${list("Memory · peak", tp.mem, fmtMem)}</div>`;
   } else if (wbPage) {
     const tl = data.insights?.timeline, total = tl ? tl.restarts.reduce((a, b) => a + b, 0) : 0;
-    $("wbTrends").innerHTML = `<div class="muted" style="font-size:14px;margin-bottom:6px">Restarts · ${plural(total, "restart")} in 24h</div>${timelineSvg(tl, true)}
+    $("wbTrends").innerHTML = `<div class="muted" style="font-size:15px;margin-bottom:6px">Restarts · ${plural(total, "restart")} in 24h</div>${timelineSvg(tl, true)}
       <div class="offenders" style="margin-top:18px">${offendersHtml(4)}</div>`;
+  } else {
+    $("wbMap").innerHTML = world3d({ label: 15, spread: 1.2 });
   }
-  if (!wbPage) {
-    const box = $("wbMap");
-    box.style.gridTemplateColumns = box.style.gridTemplateRows = "";
-    box.innerHTML = world3d({ label: 15, spread: .9 });
-  }
-  const inc = [...data.nodes.filter((n) => !n.ready).map((n) => ({ level: "bad", title: shortNode(n.name), why: "Node not ready", where: "Node", age: null })),
-    ...[...s.att].sort((a, b) => (a.level === "bad" ? 0 : 1) - (b.level === "bad" ? 0 : 1))
-      .map((p) => ({ level: p.level, title: p.name, why: p.attention, where: `${p.namespace}${p.node ? " · " + shortNode(p.node) : ""}`, age: p.stateAge }))];
-  const fits = Math.max(1, Math.floor(($("wbInc").clientHeight + 10) / 106)), shown = inc.length > fits ? fits - 1 : fits;
-  $("wbIncCount").textContent = inc.length || "";
-  $("wbInc").innerHTML = inc.length ? inc.slice(0, shown).map((i) => `<div class="inc ${lvlClass(i.level)}"><i></i>
-      <div style="min-width:0"><b>${esc(i.title)}</b><div class="why">${esc(i.why)}</div><div class="where">${esc(i.where)}</div></div>
-      <span class="age">${i.age != null ? fmtAge(i.age) : ""}</span></div>`).join("")
-      + (inc.length > shown ? `<div class="muted" style="text-align:center;font-size:15px;padding-top:6px">+ ${inc.length - shown} more</div>` : "")
+
+  // Number tiles
+  const c = data.cluster, cpu = c && c.cpuAlloc ? c.cpu / c.cpuAlloc * 100 : null, mem = c && c.memAlloc ? c.mem / c.memAlloc * 100 : null;
+  const up = data.insights?.uptime?.at(-1)?.score;
+  const kpi = (label, v, unit, pct, col) => `<div class="wk" style="--c:${col}"><span>${label}</span><b>${v}<small>${unit}</small></b><div class="m"><i style="width:${Math.min(100, pct ?? 0)}%"></i></div></div>`;
+  $("wbKpis").innerHTML = kpi("CPU", cpu == null ? "–" : Math.round(cpu), "%", cpu, cpu >= 90 ? "var(--bad-fill)" : "var(--brand)")
+    + kpi("Memory", mem == null ? "–" : Math.round(mem), "%", mem, mem >= 90 ? "var(--bad-fill)" : "var(--brand-2)")
+    + kpi("Restarts, last hour", s.restartsHour, oomCount() ? ` · ${oomCount()} out of memory` : "", Math.min(100, s.restartsHour * 5), s.restartsHour ? "var(--bad-fill)" : "var(--ok-fill)")
+    + (up != null ? kpi("Uptime today", up.toFixed(1), "%", up, up >= 99 ? "var(--ok-fill)" : "var(--warn-fill)")
+                  : kpi("Pods running", data.pods.filter((p) => p.status === "Running").length, ` of ${data.pods.length}`, s.healthyPct, "var(--ok-fill)"));
+
+  // Needs attention: one row per node or workload, with the number that matters
+  const groups = new Map();
+  data.nodes.filter((n) => !n.ready).forEach((n) => groups.set("node/" + n.name, { level: "bad", title: shortNode(n.name), why: "Node not ready", big: "down", small: "" }));
+  [...s.att].sort((a, b) => (a.level === "bad" ? 0 : 1) - (b.level === "bad" ? 0 : 1) || (b.restarts || 0) - (a.restarts || 0)).forEach((p) => {
+    const key = p.namespace + "/" + (p.owner || p.name);
+    const g = groups.get(key);
+    if (g) { g.restarts += p.restarts || 0; g.n++; return; }
+    groups.set(key, { level: p.level, title: p.owner ? ownerName(p.owner) : p.name, why: p.attention || p.status, ns: p.namespace, restarts: p.restarts || 0, n: 1, age: p.stateAge });
+  });
+  data.nodes.filter((n) => n.ready && nodeStatus(n)[1] !== "ok").forEach((n) => {
+    const pc = n.memAlloc ? Math.round(n.mem / n.memAlloc * 100) : null;
+    groups.set("nodew/" + n.name, { level: "warn", title: shortNode(n.name), why: nodeStatus(n)[0], big: pc != null ? pc + "%" : "", small: pc != null ? "memory" : "" });
+  });
+  const inc = [...groups.values()];
+  $("wbIncCount").textContent = inc.length ? `${inc.length} open` : "";
+  const shown = inc.length > 4 ? 3 : 4;
+  $("wbInc").innerHTML = inc.length ? inc.slice(0, shown).map((i) => {
+    const big = i.big ?? (i.restarts ? i.restarts : fmtAge(i.age)), small = i.small ?? (i.restarts ? "restarts" : i.level === "bad" ? "down" : "waiting");
+    return `<div class="issue ${lvlClass(i.level)}"><i></i><div><b>${esc(i.title)}</b><span>${esc(i.why)}${i.ns ? " · " + esc(i.ns) : ""}${i.n > 1 ? ` · ${i.n} pods` : ""}</span></div><em><strong>${esc(String(big))}</strong>${small}</em></div>`;
+  }).join("") + (inc.length > shown ? `<div class="more">+ ${inc.length - shown} more: ${esc(inc.slice(shown).map((i) => i.title).join(", "))}</div>` : "")
     : `<div class="allclear"><div><span class="empty-ic wb-ok">${emptyIcon().replace('<span class="empty-ic">', "").replace("</span>", "")}</span><b>All clear</b>No incidents right now</div></div>`;
 
-  const h = data.history || {}, c = data.cluster;
-  const trend = (label, val, series, opts) => `<div class="trend"><div class="l"><span>${label}</span><b>${val}</b></div>${spark(series, opts)}</div>`;
-  const dbs = data.databases?.enabled ? data.databases.instances : [];
-  $("wbFoot").classList.toggle("has-db", dbs.length > 0);
-  $("wbFoot").innerHTML = trend("CPU · 3h", c ? (c.cpu / c.cpuAlloc * 100).toFixed(0) + "%" : "–", h.cpu, { max: 100 })
-    + trend("Memory · 3h", c ? (c.mem / c.memAlloc * 100).toFixed(0) + "%" : "–", h.mem, { max: 100 })
-    + trend("Need attention · 3h", s.att.length, h.attention, { bad: s.att.length > 0 })
-    + (dbs.length ? wallDbTiles(dbs, data.databases.thresholds || {}) : "");
+  // Nodes, databases, rollouts
+  $("wbNodes").innerHTML = [...data.nodes].sort((a, b) => (b.mem / b.memAlloc || 0) - (a.mem / a.memAlloc || 0)).slice(0, 6).map((n) => {
+    const pc = n.mem != null && n.memAlloc ? n.mem / n.memAlloc * 100 : null, lvl = nodeStatus(n)[1];
+    const col = !n.ready || pc >= 90 ? "var(--bad-fill)" : pc >= 80 || lvl !== "ok" ? "var(--warn-fill)" : "var(--brand-2)";
+    return `<div class="nbar" style="--c:${col}"><span>${esc(shortNode(n.name))}</span><div class="tr"><i style="width:${pc ?? 0}%"></i></div><b>${pc == null ? "–" : Math.round(pc) + "%"}</b></div>`;
+  }).join("") + (data.nodes.length > 6 ? `<div class="more">+ ${data.nodes.length - 6} more nodes</div>` : "");
+  const dbs = data.databases?.enabled ? data.databases.instances || [] : [];
+  $("wbDbPanel").hidden = !dbs.length;
+  if (dbs.length) $("wbDbs").innerHTML = dbRingsHtml(dbs, data.databases.thresholds || {});
+  const rolls = (data.rollouts || []).filter((e) => e.ago < 86400);
+  $("wbRollN").textContent = rolls.length || "";
+  const tag = (e) => (e.tags || (e.images || []).map((i) => i.split(":")[1] || "latest")).join(", ");
+  $("wbRolls").innerHTML = rolls.length ? rolls.slice(0, 3).map((e) => {
+    const lvl = e.failing ? "bad" : e.status === "stuck" ? "warn" : e.status === "rolling" ? "muted" : "ok";
+    const label = e.failing ? "failing" : { rolling: "rolling out", stuck: "stuck", done: "healthy" }[e.status] || e.status;
+    return `<div class="roll ${lvlClass(lvl)}"><div><b>${esc(e.name)}</b> <span class="v">→ ${esc(tag(e))}</span></div><span class="st">${label}</span></div>`;
+  }).join("") : '<div class="muted" style="font-size:16px">No rollouts in the last 24 hours</div>';
+
+  // Ticker: what changed recently, oldest information never shown as new
+  const tick = [];
+  inc.forEach((i) => tick.push({ lvl: i.level, t: `${i.title}: ${i.why}`, age: i.age }));
+  rolls.forEach((e) => tick.push({ lvl: e.failing ? "bad" : "brand", t: `${e.name} rolled out ${tag(e)}${e.failing ? ", pods failing" : e.status === "done" ? ", healthy" : ""}`, age: e.ago }));
+  data.pods.filter((p) => p.kind === "restarted").slice(0, 6).forEach((p) => tick.push({ lvl: "ok", t: `${p.owner ? ownerName(p.owner) : p.name} recovered`, age: p.lastExitAge }));
+  dbs.filter((d) => d.up === false).forEach((d) => tick.push({ lvl: "bad", t: `Database ${d.name} is down`, age: null }));
+  if (!tick.length) tick.push({ lvl: "ok", t: "All clear: every node is ready and every pod is healthy", age: null });
+  const html = tick.map((i) => `<span style="--c:var(--${i.lvl === "brand" ? "brand" : i.lvl === "muted" ? "faint" : i.lvl + "-fill"})"><i></i>${esc(i.t)}${i.age != null ? `<time>${new Date(Date.now() - i.age * 1000).toTimeString().slice(0, 5)}</time>` : ""}</span>`).join("");
+  if ($("wbTrack").dataset.html !== html) {
+    $("wbTrack").dataset.html = html;
+    $("wbTrack").innerHTML = html + html;
+    $("wbTrack").style.animationDuration = Math.max(30, tick.length * 9) + "s";
+  }
 }
 
 // One compact row per PostgreSQL server; red / amber on the same rules as the Databases page.
@@ -2694,10 +3004,32 @@ document.addEventListener("click", (e) => {
   const nav = e.target.closest("[data-view]");
   if (nav) return setView(nav.dataset.view);
   const el = e.target.closest("[data-name][data-ns]");
-  if (el && !el.closest("#drawer")) openPod(el.dataset.ns, el.dataset.name, el.dataset.investigate ? "ai" : undefined);
+  if (el && !el.closest("#drawer")) openPod(el.dataset.ns, el.dataset.name, el.dataset.investigate ? "ai" : el.dataset.logs ? "logs" : undefined);
 });
 document.addEventListener("click", (e) => { if (e.target.closest("[data-allbad]")) { if (!onlyBad) toggleOnlyBad(); setView("pods"); } });
+document.addEventListener("click", (e) => {
+  const cp = e.target.closest("[data-copy]");
+  if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { const t = cp.textContent; cp.textContent = "Copied"; setTimeout(() => cp.textContent = t, 1500); }); }
+}, true);
 function toggleOnlyBad() { onlyBad = !onlyBad; $("onlyBad").setAttribute("aria-pressed", onlyBad); syncUrl(); data && renderPods(); }
+// Top bar search: types into the Pods search; Enter opens the pod when only one matches
+$("jumpKey").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
+$("jumpQ").addEventListener("input", () => {
+  if (view !== "pods") setView("pods");
+  $("q").value = $("jumpQ").value; $("q").dispatchEvent(new Event("input"));
+});
+$("jumpQ").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { $("jumpQ").value = ""; $("jumpQ").blur(); return; }
+  if (e.key !== "Enter" || !data) return;
+  const q = $("jumpQ").value.trim().toLowerCase(); if (!q) return;
+  const node = data.nodes.find((n) => n.name.toLowerCase() === q || shortNode(n.name).toLowerCase() === q);
+  if (node) { setView("nodes"); return; }
+  const hits = data.pods.filter((p) => p.name.toLowerCase().includes(q));
+  if (hits.length === 1) openPod(hits[0].namespace, hits[0].name);
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("jumpQ").focus(); $("jumpQ").select(); }
+});
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("maintModal").hidden) $("maintModal").hidden = true; else if (!$("kbdHelp").hidden) $("kbdHelp").hidden = true; else if (drawer) closeDrawer(); else if (wall) setWall(false); return; }
   if (e.key === "Enter" && e.target.matches(".row.link")) return e.target.click();
@@ -2818,7 +3150,7 @@ window.addEventListener("hashchange", syncHash);
 $("openWall").addEventListener("click", () => setWall(true));
 $("closeWall").addEventListener("click", () => setWall(false));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && wall && !PUBLIC_WALL) setWall(false); });
-window.addEventListener("resize", () => { if (wall && data) renderWall(summary()); });
+window.addEventListener("resize", () => { if (wall && data) renderWall(summary()); else if (data && view === "overview" && !PUBLIC_WALL) renderLive(); });
 
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
 const setThemeIcon = () => $("theme").innerHTML = isDark() ? SUN : MOON;
