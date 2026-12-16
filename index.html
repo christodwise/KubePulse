@@ -1104,6 +1104,23 @@
   .userchip .linkbtn { white-space: nowrap; }
   .jump { width: 210px; }
   @media (max-width: 1600px) { .alertchip div, .side .lbl2 { display: none; } .alertchip { padding: 0 10px; height: 32px; } .jump { width: 170px; } }
+  .seg3d { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: var(--fill); }
+  .seg3d > span { padding: 0 6px 0 8px; color: var(--faint); }
+  .seg3d button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; cursor: pointer; }
+  .seg3d button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+  .seg3d button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .nbar2 { display: grid; grid-template-columns: minmax(90px, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; font-size: 12.5px; }
+  .nbar2 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nbar2 > span em { font-style: normal; color: var(--c); margin-left: 6px; font-size: 11.5px; }
+  .nbar2.down > span { color: var(--bad); }
+  .nb { display: grid; grid-template-columns: auto minmax(0, 1fr) 36px; gap: 7px; align-items: center; }
+  .nb small { color: var(--faint); font-size: 11px; width: 26px; }
+  .nb .tr { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+  .nb .tr i { display: block; height: 100%; border-radius: 3px; background: var(--c); box-shadow: 0 0 10px var(--c); transition: width .8s var(--spring); }
+  .nb b { text-align: right; font-weight: 600; }
+  .wb .nbar2 { grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr); font-size: 17px; gap: 16px; }
+  .wb .nbar2 > span em { display: none; }
+  .wb .nb { grid-template-columns: auto minmax(0, 1fr) 52px; } .wb .nb small { font-size: 13px; width: 34px; } .wb .nb b { font-size: 18px; } .wb .nb .tr { height: 9px; background: rgba(255,255,255,.08); }
 </style>
 </head>
 <body>
@@ -1181,7 +1198,7 @@
         </div>
         <div class="world" id="world" aria-label="Cluster in 3D: one platform per node, one block per pod"></div>
         <div class="stage-stats" id="stageStats"></div>
-        <div class="legend3d"><span class="ok-c"><i></i>Healthy</span><span class="warn-c"><i></i>Needs attention</span><span class="bad-c"><i></i>Failing</span><span>Taller block = closer to its memory limit · click a block to open the pod</span></div>
+        <div class="legend3d"><span class="seg3d" role="group" aria-label="Block height shows"><span>Height:</span><button data-m3d="cpu">CPU</button><button data-m3d="mem">Memory</button></span><span class="ok-c"><i></i>Healthy</span><span class="warn-c"><i></i>Needs attention</span><span class="bad-c"><i></i>Failing</span><span id="legendTip">Taller block = closer to its limit · click a block to open the pod</span></div>
       </div>
       <div class="bento" id="bento">
         <div class="card b-live"><div class="card-h"><h2><span class="livedot"></span>Live load</h2><span class="muted" id="liveSub">last 3 hours</span></div>
@@ -1190,7 +1207,7 @@
         <div class="card b-kubi" id="kubiCard"></div>
         <div class="card b-feed"><div class="card-h"><h2><span class="livedot"></span>What's happening</h2><span class="muted">newest first</span><span class="grow"></span><button class="linkbtn" data-view="events">View all</button></div>
           <div class="feed" id="feed"></div></div>
-        <div class="card b-nodes"><div class="card-h"><h2>Nodes</h2><span class="muted">memory used</span><span class="grow"></span><button class="linkbtn" data-view="nodes">Open</button></div>
+        <div class="card b-nodes"><div class="card-h"><h2>Nodes</h2><span class="muted">CPU and memory used</span><span class="grow"></span><button class="linkbtn" data-view="nodes">Open</button></div>
           <div class="nbars" id="nodeBars"></div></div>
         <div class="card b-dbs" id="dbTile"><div class="card-h"><h2>Databases</h2><span class="muted">connections used</span><span class="grow"></span><button class="linkbtn" data-view="databases">Open</button></div>
           <div class="dbrings" id="dbRings"></div></div>
@@ -1329,7 +1346,7 @@
     </section>
     <aside class="wb-side">
       <div class="panel wb-att"><h2><b>Needs attention</b><span id="wbIncCount"></span></h2><div id="wbInc"></div></div>
-      <div class="panel"><h2><b>Nodes</b><span>memory used</span></h2><div class="nbars" id="wbNodes"></div></div>
+      <div class="panel"><h2><b>Nodes</b><span>CPU and memory used</span></h2><div class="nbars" id="wbNodes"></div></div>
       <div class="panel" id="wbDbPanel"><h2><b>Databases</b><span>connections used</span></h2><div class="dbrings" id="wbDbs"></div></div>
       <div class="panel"><h2><b>Rollouts today</b><span id="wbRollN"></span></h2><div class="wb-rolls" id="wbRolls"></div></div>
     </aside>
@@ -1662,7 +1679,7 @@ function renderOverview(s) {
 
   const w = $("world");
   w.dataset.shown = "1";
-  w.innerHTML = world3d({ interactive: true });
+  w.innerHTML = world3d({ interactive: true, metric: metric3d });
 }
 
 // Stat cards beside the 3D view
@@ -1707,13 +1724,17 @@ function causeChain(top) {
   const cap = p.memLimit, oom = p.lastReason === "OOMKilled";
   if (oom) steps.push({ lvl: "warn", t: cap ? `Memory reached its ${fmtMem(cap)} limit` : "Ran out of memory", d: p.mem != null ? `using ${fmtMem(p.mem)} now${cap ? `, ${Math.round(p.mem / cap * 100)}% of the limit` : ""}` : "", ago: p.lastExitAge });
   else if (p.lastReason) steps.push({ lvl: "warn", t: `Last run ended: ${p.lastReason}`, d: "", ago: p.lastExitAge });
+  const use = podUse(p);
+  if (p.cpuLimit && use.cpu >= 90) steps.push({ lvl: "warn", t: `CPU at ${Math.round(use.cpu)}% of its ${fmtCpu(p.cpuLimit)} limit`, d: "Kubernetes slows the pod down (throttles it), so health checks can time out", ago: null });
   const sib = p.owner ? data.pods.filter((q) => q.owner === p.owner) : [p], badSib = sib.filter((q) => q.level !== "ok");
   const restarts = badSib.reduce((a, q) => a + (q.restarts || 0), 0);
   steps.push({ lvl: "bad", t: `${p.attention || p.status}${restarts ? `, ${plural(restarts, "restart")}` : ""}`, d: `${badSib.length} of ${plural(sib.length, "pod")} affected`, ago: p.stateAge });
   const node = data.nodes.find((n) => n.name === p.node), ns = node ? nodeStatus(node) : null;
-  if (ns && ns[1] !== "ok") steps.push({ lvl: "warn", t: `${shortNode(node.name)}: ${ns[0].toLowerCase()}`, d: node.memAlloc ? `memory ${Math.round(node.mem / node.memAlloc * 100)}% used` : "", ago: null });
+  if (ns && ns[1] !== "ok") steps.push({ lvl: "warn", t: `${shortNode(node.name)}: ${ns[0].toLowerCase()}`,
+    d: [node.cpuAlloc ? `CPU ${Math.round(node.cpu / node.cpuAlloc * 100)}%` : "", node.memAlloc ? `memory ${Math.round(node.mem / node.memAlloc * 100)}%` : ""].filter(Boolean).join(" · ") + " used", ago: null });
   const tag = roll?.images?.[0]?.split(":")[1];
-  const title = roll && oom ? `Since ${tag ? tag : "its last rollout"}, ${top.title} runs out of memory.` : oom ? `${top.title} keeps running out of memory.`
+  const hot = p.cpuLimit && use.cpu >= 90 && !oom;
+  const title = hot ? `${top.title} is using all the CPU it is allowed.` : roll && oom ? `Since ${tag ? tag : "its last rollout"}, ${top.title} runs out of memory.` : oom ? `${top.title} keeps running out of memory.`
     : roll ? `${top.title} started failing after its rollout.` : `${top.title}: ${p.attention || p.status}.`;
   return { steps, title, roll };
 }
@@ -1750,13 +1771,21 @@ function renderFeed() {
     : `<div class="empty">${emptyIcon()}<b>Quiet</b>No warnings, rollouts or recoveries in the last hour.</div>`;
 }
 
-function renderNodeBars() {
-  $("nodeBars").innerHTML = [...data.nodes].sort((a, b) => (b.mem / b.memAlloc || 0) - (a.mem / a.memAlloc || 0)).slice(0, 8).map((n) => {
-    const pc = n.mem != null && n.memAlloc ? n.mem / n.memAlloc * 100 : null, [st, lvl] = nodeStatus(n);
-    const col = !n.ready ? "var(--bad-fill)" : pc >= 90 ? "var(--bad-fill)" : pc >= 80 || lvl !== "ok" ? "var(--warn-fill)" : "var(--brand-2)";
-    return `<div class="nbar" style="--c:${col}" title="${esc(n.name)} · ${esc(st)}"><span>${esc(shortNode(n.name))}</span><div class="tr"><i style="width:${pc ?? 0}%"></i></div><b>${pc == null ? "–" : Math.round(pc) + "%"}</b></div>`;
-  }).join("") + (data.nodes.length > 8 ? `<div class="muted" style="font-size:12px">+ ${data.nodes.length - 8} more</div>` : "");
+// One row per node with a CPU bar and a memory bar, busiest node first
+function nodeBarsHtml(max) {
+  const pc = (u, a) => u != null && a ? u / a * 100 : null, busy = (n) => Math.max(pc(n.cpu, n.cpuAlloc) || 0, pc(n.mem, n.memAlloc) || 0);
+  const w = data.nodeWarn || {};
+  const bar = (label, v, warnAt, base) => {
+    const col = v >= 90 ? "var(--bad-fill)" : v >= (warnAt || 80) ? "var(--warn-fill)" : base;
+    return `<div class="nb" style="--c:${col}"><small>${label}</small><div class="tr"><i style="width:${Math.min(100, v ?? 0)}%"></i></div><b>${v == null ? "–" : Math.round(v) + "%"}</b></div>`;
+  };
+  return [...data.nodes].sort((a, b) => busy(b) - busy(a)).slice(0, max).map((n) => {
+    const [st, lvl] = nodeStatus(n);
+    return `<div class="nbar2 ${n.ready ? "" : "down"}" title="${esc(n.name)} · ${esc(st)}"><span>${esc(shortNode(n.name))}${lvl !== "ok" ? `<em class="${lvlClass(lvl)}">${esc(st.toLowerCase())}</em>` : ""}</span>
+      ${bar("CPU", pc(n.cpu, n.cpuAlloc), w.cpu, "var(--brand)")}${bar("Mem", pc(n.mem, n.memAlloc), w.mem, "var(--brand-2)")}</div>`;
+  }).join("") + (data.nodes.length > max ? `<div class="more muted">+ ${data.nodes.length - max} more nodes</div>` : "");
 }
+function renderNodeBars() { $("nodeBars").innerHTML = nodeBarsHtml(8); }
 
 function dbRing(pct, col) {
   const c = 2 * Math.PI * 26, v = Math.max(0, Math.min(100, pct ?? 0));
@@ -1812,7 +1841,14 @@ function renderStage(s) {
 
 // ---------- 3D cluster: one platform per node, one block per pod ----------
 // Block height is memory used against the pod's limit (or twice its request), so tall blocks are close to an OOMKill.
-function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
+// How close a pod is to its CPU and memory limits, in % (2× the request when no limit is set)
+function podUse(p) {
+  const f = (used, lim, req) => used != null && (lim || req) ? used / (lim || req * 2) * 100 : null;
+  return { cpu: f(p.cpu, p.cpuLimit, p.cpuReq), mem: f(p.mem, p.memLimit, p.memReq) };
+}
+let metric3d = (() => { try { return localStorage.getItem("kubepulse-3d") === "cpu" ? "cpu" : "mem"; } catch { return "mem"; } })();
+
+function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem" } = {}) {
   const byNode = podsByNode(), rank = { ok: 0, warn: 1, bad: 2 };
   const groups = data.nodes.map((n) => ({ n, pods: byNode.get(n.name) || [] }));
   if ((byNode.get("") || []).length) groups.push({ n: null, pods: byNode.get("") });
@@ -1830,6 +1866,7 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
     const x0 = gx, y0 = gy, t = -.35;
     const [st, lvl] = g.n ? nodeStatus(g.n) : ["Waiting for a node", "warn"];
     const memPct = g.n && g.n.mem != null && g.n.memAlloc ? Math.round(g.n.mem / g.n.memAlloc * 100) : null;
+    const cpuPct = g.n && g.n.cpu != null && g.n.cpuAlloc ? Math.round(g.n.cpu / g.n.cpuAlloc * 100) : null;
     const top = [iso(x0, y0), iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0, y0 + rows)];
     top.forEach(see); see(iso(x0 + cols, y0 + rows, t));
     plats.push(`<g class="w-plat"><polygon class="l" points="${P([iso(x0, y0 + rows), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0, y0 + rows, t)])}"/>`
@@ -1839,11 +1876,13 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
       + `<polygon class="w-rim ${lvl === "ok" ? "" : lvl} ${g.n ? "" : "dash"}" points="${P(top)}"/></g>`);
     list.forEach((p, k) => {
       const cx = x0 + .15 + (k % cols), cy = y0 + .15 + Math.floor(k / cols), s = .7;
-      const cap = p.memLimit || (p.memReq ? p.memReq * 2 : 0), frac = p.mem != null && cap ? Math.min(1, p.mem / cap) : null;
+      const use = podUse(p), frac = use[metric] == null ? null : Math.min(1, use[metric] / 100);
       let h = frac == null ? .35 : .22 + 1.5 * frac;
       if (p.level === "bad") h = Math.max(h, 1.4); else if (p.level === "warn") h = Math.max(h, 1);
       see(iso(cx, cy, h));
-      const tip = `${p.namespace}/${p.name} · ${p.attention || p.status}${frac != null ? ` · memory ${Math.round(frac * 100)}% of ${p.memLimit ? "limit" : "2× request"}` : ""}`;
+      const tip = `${p.namespace}/${p.name} · ${p.attention || p.status}`
+        + (use.cpu != null ? ` · CPU ${Math.round(use.cpu)}% of ${p.cpuLimit ? "limit" : "2× request"}` : p.cpu != null ? ` · CPU ${fmtCpu(p.cpu)}, no limit` : "")
+        + (use.mem != null ? ` · memory ${Math.round(use.mem)}% of ${p.memLimit ? "limit" : "2× request"}` : "");
       pods.push({ key: cx + cy, svg: `<g class="wp ${p.level}" style="--d:${Math.min(i++ * 8, 900)}ms" ${interactive ? podAttrs(p.namespace, p.name) : ""}><g>`
         + (p.level === "bad" ? `<polygon class="glow" points="${P([iso(cx - .3, cy - .3), iso(cx + s + .3, cy - .3), iso(cx + s + .3, cy + s + .3), iso(cx - .3, cy + s + .3)])}"/>` : "")
         + `<polygon class="l" points="${P([iso(cx, cy + s, h), iso(cx + s, cy + s, h), iso(cx + s, cy + s), iso(cx, cy + s)])}"/>`
@@ -1852,7 +1891,7 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
         + `</g><title>${esc(tip)}</title></g>` });
     });
     const L = iso(x0 + cols, y0 + rows, t);
-    labels.push({ x: L[0], y: L[1], name: g.n ? shortNode(g.n.name) : "Unscheduled", st, lvl, memPct });
+    labels.push({ x: L[0], y: L[1], name: g.n ? shortNode(g.n.name) : "Unscheduled", st, lvl, memPct, cpuPct });
     depth = Math.max(depth, rows); ex = Math.max(ex, x0 + cols); ey = Math.max(ey, y0 + rows);
     gx += cols + 3;
     if ((gi + 1) % perRow === 0) { gx = 0; gy += depth + 4; depth = 0; }
@@ -1860,8 +1899,9 @@ function world3d({ interactive = false, label = 12, spread = 1.4 } = {}) {
   pods.sort((a, b) => a.key - b.key);
   const W = maxX - minX, fs = Math.max(label, W / 900 * label), pad = fs * 1.5;
   labels.forEach((l) => {
-    l.text = l.st !== "Ready" ? l.st.toLowerCase() + (l.memPct != null ? " · " : "") : "";
-    if (l.memPct != null) l.text += `mem ${l.memPct}%`;
+    const nums = [l.cpuPct != null ? `cpu ${l.cpuPct}%` : "", l.memPct != null ? `mem ${l.memPct}%` : ""].filter(Boolean);
+    if (metric === "mem") nums.reverse();
+    l.text = [l.st !== "Ready" ? l.st.toLowerCase() : "", ...nums].filter(Boolean).join(" · ");
     const half = (l.name.length + l.text.length + 1) * fs * .3;
     see([l.x - half, l.y + fs * 2.4]); see([l.x + half, l.y]);
   });
@@ -2258,10 +2298,11 @@ function renderWall(s) {
     ${top ? `<div class="why">${esc(top.why)}</div>` : ""}<p>${esc(stale ? "Data is old, see the warning" : s.line)}</p>`;
 
   // Centre rotates: the cluster in 3D, the last 24 hours, the top resource users
-  $("wbCenterTitle").textContent = [`Cluster · ${plural(data.nodes.length, "node")} · ${plural(data.pods.length, "pod")}`, "Last 24 hours", "Top resources · last 24 hours"][wbPage];
-  $("wbDots").innerHTML = [0, 1, 2].map((i) => `<i class="${i === wbPage ? "on" : ""}"></i>`).join("");
-  $("wbMap").hidden = !!wbPage; $("wbTrends").hidden = !wbPage;
-  if (wbPage === 2) {
+  const is3d = wbPage === 0 || wbPage === 2, m3 = wbPage === 2 ? "cpu" : "mem";
+  $("wbCenterTitle").textContent = is3d ? `Cluster · ${plural(data.pods.length, "pod")} · height = ${m3 === "cpu" ? "CPU" : "memory"} used of limit` : wbPage === 1 ? "Last 24 hours" : "Top resources · last 24 hours";
+  $("wbDots").innerHTML = [0, 1, 2, 3].map((i) => `<i class="${i === wbPage ? "on" : ""}"></i>`).join("");
+  $("wbMap").hidden = !is3d; $("wbTrends").hidden = is3d;
+  if (wbPage === 3) {
     const tp = data.insights?.top24 || {};
     const list = (title, rows, fmt) => `<div><h3>${title}</h3>${(rows || []).slice(0, 6).map((r) => {
       const base = r.limit || r.req, pc = base ? r.peak / base * 100 : null, lvl = r.limit ? pctLevel(pc) : "";
@@ -2270,12 +2311,12 @@ function renderWall(s) {
         <div class="v">${fmt(r.peak)}</div></div>`;
     }).join("") || '<div class="muted">Collecting usage…</div>'}</div>`;
     $("wbTrends").innerHTML = `<div class="wb-top">${list("CPU · peak", tp.cpu, fmtCpu)}${list("Memory · peak", tp.mem, fmtMem)}</div>`;
-  } else if (wbPage) {
+  } else if (wbPage === 1) {
     const tl = data.insights?.timeline, total = tl ? tl.restarts.reduce((a, b) => a + b, 0) : 0;
     $("wbTrends").innerHTML = `<div class="muted" style="font-size:15px;margin-bottom:6px">Restarts · ${plural(total, "restart")} in 24h</div>${timelineSvg(tl, true)}
       <div class="offenders" style="margin-top:18px">${offendersHtml(4)}</div>`;
   } else {
-    $("wbMap").innerHTML = world3d({ label: 15, spread: 1.2 });
+    $("wbMap").innerHTML = world3d({ label: 15, spread: 1.2, metric: m3 });
   }
 
   // Number tiles
@@ -2298,8 +2339,9 @@ function renderWall(s) {
     groups.set(key, { level: p.level, title: p.owner ? ownerName(p.owner) : p.name, why: p.attention || p.status, ns: p.namespace, restarts: p.restarts || 0, n: 1, age: p.stateAge });
   });
   data.nodes.filter((n) => n.ready && nodeStatus(n)[1] !== "ok").forEach((n) => {
-    const pc = n.memAlloc ? Math.round(n.mem / n.memAlloc * 100) : null;
-    groups.set("nodew/" + n.name, { level: "warn", title: shortNode(n.name), why: nodeStatus(n)[0], big: pc != null ? pc + "%" : "", small: pc != null ? "memory" : "" });
+    const why = nodeStatus(n)[0], cpuSide = /cpu/i.test(why);
+    const pc = cpuSide ? (n.cpuAlloc ? Math.round(n.cpu / n.cpuAlloc * 100) : null) : (n.memAlloc ? Math.round(n.mem / n.memAlloc * 100) : null);
+    groups.set("nodew/" + n.name, { level: "warn", title: shortNode(n.name), why, big: pc != null ? pc + "%" : "", small: pc != null ? (cpuSide ? "CPU" : "memory") : "" });
   });
   const inc = [...groups.values()];
   $("wbIncCount").textContent = inc.length ? `${inc.length} open` : "";
@@ -2311,11 +2353,7 @@ function renderWall(s) {
     : `<div class="allclear"><div><span class="empty-ic wb-ok">${emptyIcon().replace('<span class="empty-ic">', "").replace("</span>", "")}</span><b>All clear</b>No incidents right now</div></div>`;
 
   // Nodes, databases, rollouts
-  $("wbNodes").innerHTML = [...data.nodes].sort((a, b) => (b.mem / b.memAlloc || 0) - (a.mem / a.memAlloc || 0)).slice(0, 6).map((n) => {
-    const pc = n.mem != null && n.memAlloc ? n.mem / n.memAlloc * 100 : null, lvl = nodeStatus(n)[1];
-    const col = !n.ready || pc >= 90 ? "var(--bad-fill)" : pc >= 80 || lvl !== "ok" ? "var(--warn-fill)" : "var(--brand-2)";
-    return `<div class="nbar" style="--c:${col}"><span>${esc(shortNode(n.name))}</span><div class="tr"><i style="width:${pc ?? 0}%"></i></div><b>${pc == null ? "–" : Math.round(pc) + "%"}</b></div>`;
-  }).join("") + (data.nodes.length > 6 ? `<div class="more">+ ${data.nodes.length - 6} more nodes</div>` : "");
+  $("wbNodes").innerHTML = nodeBarsHtml(4);
   const dbs = data.databases?.enabled ? data.databases.instances || [] : [];
   $("wbDbPanel").hidden = !dbs.length;
   if (dbs.length) $("wbDbs").innerHTML = dbRingsHtml(dbs, data.databases.thresholds || {});
@@ -2379,7 +2417,7 @@ function setWall(on) {
   if (on) {
     tickClock(); clock = setInterval(tickClock, 1000);
     wbPage = 0;
-    rotTimer = setInterval(() => { wbPage = (wbPage + 1) % 3; if (data) renderWall(summary()); }, 20000);
+    rotTimer = setInterval(() => { wbPage = (wbPage + 1) % 4; if (data) renderWall(summary()); }, 20000);
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     if (data) renderWall(summary());
   } else if (document.fullscreenElement) document.exitFullscreen();
@@ -3006,6 +3044,13 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-name][data-ns]");
   if (el && !el.closest("#drawer")) openPod(el.dataset.ns, el.dataset.name, el.dataset.investigate ? "ai" : el.dataset.logs ? "logs" : undefined);
 });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-m3d]"); if (!b) return;
+  metric3d = b.dataset.m3d; try { localStorage.setItem("kubepulse-3d", metric3d); } catch {}
+  syncMetric3d(); if (data) $("world").innerHTML = world3d({ interactive: true, metric: metric3d });
+});
+function syncMetric3d() { document.querySelectorAll("[data-m3d]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m3d === metric3d)); }
+syncMetric3d();
 document.addEventListener("click", (e) => { if (e.target.closest("[data-allbad]")) { if (!onlyBad) toggleOnlyBad(); setView("pods"); } });
 document.addEventListener("click", (e) => {
   const cp = e.target.closest("[data-copy]");
