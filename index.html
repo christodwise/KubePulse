@@ -610,7 +610,13 @@
   .wb-head .name b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
   .wb-head .name small { color: var(--muted); font-size: 14px; }
   .wb-head .grow { flex: 1; }
-  .wb-cluster { font-size: 14px; color: var(--muted); padding: 7px 16px; border-radius: 999px; background: rgba(118, 118, 128, .2); }
+  /* Environment name: big and coloured so nobody mistakes prod for QA */
+  .wb-cluster { --ec: var(--brand-2); display: inline-flex; align-items: center; gap: 10px; margin-left: 10px; padding: 7px 20px 7px 16px; border-radius: 14px;
+                font-size: 24px; font-weight: 700; letter-spacing: -.01em; color: #fff; white-space: nowrap; max-width: 460px; overflow: hidden; text-overflow: ellipsis;
+                background: color-mix(in srgb, var(--ec) 16%, transparent); border: 1.5px solid color-mix(in srgb, var(--ec) 60%, transparent);
+                box-shadow: 0 0 28px color-mix(in srgb, var(--ec) 22%, transparent); }
+  .wb-cluster::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--ec); box-shadow: 0 0 12px var(--ec); flex: none; }
+  .wb-cluster.prod { --ec: #ff5c8a; } .wb-cluster.test { --ec: var(--warn-fill); } .wb-cluster.dev { --ec: var(--ok-fill); }
   .wb-clock { text-align: right; line-height: 1.05; }
   .wb-clock b { font-size: 46px; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .wb-clock small { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--muted); font-size: 13px; margin-top: 6px; }
@@ -2380,7 +2386,10 @@ function renderEvents() {
 
 function renderWall(s) {
   $("wbStage").style.setProperty("--s", Math.min(innerWidth / 1920, innerHeight / 1080));
-  $("wbCluster").hidden = !data.clusterName; $("wbCluster").textContent = data.clusterName;
+  const env = data.clusterName || "";
+  $("wbCluster").hidden = !env; $("wbCluster").textContent = env; $("wbCluster").title = env ? `Environment: ${env}` : "";
+  $("wbCluster").className = "wb-cluster " + (/pre-?prod/i.test(env) ? "test" : /prod|prd|live/i.test(env) ? "prod" : /qa|uat|stag|test|sit/i.test(env) ? "test" : /dev|sandbox|local/i.test(env) ? "dev" : "");
+  if (PUBLIC_WALL) document.title = env ? `${env} · KubePulse wallboard` : "KubePulse wallboard";
   const m = data.maintenance, calm = m && !m.namespaces.length;
   $("wb").classList.toggle("critical", s.state === "bad" && !calm);
   $("wb").classList.toggle("maint", !!calm);

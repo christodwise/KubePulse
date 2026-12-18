@@ -102,7 +102,7 @@ spec:
           envFrom:
             - secretRef: { name: kubepulse-secrets, optional: true }
           env:
-            - name: CLUSTER_NAME        # shown on the dashboard, wallboard and alerts
+            - name: CLUSTER_NAME        # shown on the dashboard, wallboard and alerts; empty = read it from the cluster
               value: ""
             - name: DASHBOARD_URL       # your KubePulse URL, so alerts link straight to the pod
               value: ""

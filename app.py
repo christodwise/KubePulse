@@ -37,7 +37,8 @@ POLL_SECONDS = max(5, int(env("POLL_SECONDS", "20")))
 HISTORY_POINTS = int(env("HISTORY_POINTS", "540"))  # 3 hours at 20s
 # Optional comma-separated namespace allowlist; empty = all namespaces
 NAMESPACES = [n.strip() for n in env("NAMESPACES", "").split(",") if n.strip()]
-CLUSTER_NAME = env("CLUSTER_NAME", "").strip()
+CLUSTER_NAME = env("CLUSTER_NAME", "").strip()   # empty = work it out from the cluster (see detect_cluster_name)
+CLUSTER_NAME_FIXED = bool(CLUSTER_NAME)
 
 INDEX_HTML = (Path(__file__).parent / "index.html").read_bytes()
 INDEX_GZ = gzip.compress(INDEX_HTML, 9)
@@ -152,6 +153,63 @@ def k8s_get_optional(path):
         return k8s_get(path)
     except Exception:
         return None  # metrics-server missing, or no permission
+
+
+_cluster_tried = 0.0
+
+
+def detect_cluster_name(nodes):
+    """Kubernetes has no "cluster name" API, so read it from where the cloud puts it. Read-only, and only
+    calls the RBAC already allows. Returns "" when nothing is found; CLUSTER_NAME always wins."""
+    labels = [n["metadata"].get("labels") or {} for n in nodes]
+    for key in ("alpha.eksctl.io/cluster-name", "cluster.x-k8s.io/cluster-name", "eks.amazonaws.com/cluster-name"):
+        for lb in labels:
+            if lb.get(key):
+                return lb[key]
+    for lb in labels:   # AKS: node resource group MC_<resource group>_<cluster>_<region>
+        parts = (lb.get("kubernetes.azure.com/cluster") or "").split("_")
+        if len(parts) >= 4 and parts[0] == "MC":
+            return parts[-2]
+    if any(k.startswith("eks.amazonaws.com/") for lb in labels for k in lb):   # EKS: the VPC CNI and cluster autoscaler know it
+        ds = k8s_get_optional("/apis/apps/v1/namespaces/kube-system/daemonsets/aws-node") or {}
+        for c in ds.get("spec", {}).get("template", {}).get("spec", {}).get("containers", []):
+            for e in c.get("env") or []:
+                if e.get("name") == "CLUSTER_NAME" and e.get("value"):
+                    return e["value"]
+        ca = k8s_get_optional("/apis/apps/v1/namespaces/kube-system/deployments/cluster-autoscaler") or {}
+        for c in ca.get("spec", {}).get("template", {}).get("spec", {}).get("containers", []):
+            for a in (c.get("command") or []) + (c.get("args") or []):
+                m = re.search(r"k8s\.io/cluster-autoscaler/(?!enabled\b)([\w.-]+)", a)
+                if m:
+                    return m.group(1)
+    if any("cloud.google.com/gke-nodepool" in lb for lb in labels):   # GKE: the metadata server
+        try:
+            req = urllib.request.Request("http://metadata.google.internal/computeMetadata/v1/instance/attributes/cluster-name", headers={"Metadata-Flavor": "Google"})
+            with urllib.request.urlopen(req, timeout=2) as r:
+                name = r.read().decode().strip()
+                if name:
+                    return name
+        except Exception:
+            pass
+    cm = k8s_get_optional("/api/v1/namespaces/kube-system/configmaps/kubeadm-config") or {}   # kubeadm clusters
+    m = re.search(r"^clusterName:\s*(\S+)", (cm.get("data") or {}).get("ClusterConfiguration", ""), re.M)
+    return m.group(1) if m and m.group(1) != "kubernetes" else ""
+
+
+def ensure_cluster_name(nodes):
+    """Fill CLUSTER_NAME from the cluster when it isn't set; try again every 10 minutes until something is found."""
+    global CLUSTER_NAME, _cluster_tried
+    if CLUSTER_NAME_FIXED or CLUSTER_NAME or time.time() - _cluster_tried < 600:
+        return
+    _cluster_tried = time.time()
+    try:
+        name = detect_cluster_name(nodes)
+    except Exception as e:
+        name = ""
+        print(f"cluster name: could not work it out ({e})", flush=True)
+    if name:
+        CLUSTER_NAME = name
+        print(f"cluster name: {name} (found in the cluster; set CLUSTER_NAME to change it)", flush=True)
 
 
 def k8s_list(path):
@@ -326,6 +384,7 @@ def build_snapshot():
     else:
         pods = k8s_list("/api/v1/pods")["items"]
     nodes = k8s_list("/api/v1/nodes")["items"]
+    ensure_cluster_name(nodes)
 
     node_metrics = k8s_get_optional("/apis/metrics.k8s.io/v1beta1/nodes")
     pod_metrics = k8s_get_optional("/apis/metrics.k8s.io/v1beta1/pods")
