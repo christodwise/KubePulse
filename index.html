@@ -943,6 +943,7 @@
   @keyframes wpulse { 50% { opacity: .3; } }
   .w-label { font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
   .w-label .s { fill: var(--muted); font-weight: 500; } .w-label .s.warn { fill: var(--warn); } .w-label .s.bad { fill: var(--bad); }
+  .w-label.w-sub { fill: var(--muted); font-weight: 500; } .w-label.w-sub.warn { fill: var(--warn); } .w-label.w-sub.bad { fill: var(--bad); }
 
   /* Wallboard in the same look (always dark) */
   .wb { --ink: #eef0ff; --muted: #8a90ad; --faint: #555b78; --line: rgba(255, 255, 255, .07); --fill: rgba(255, 255, 255, .08); --fill-2: rgba(255, 255, 255, .04);
@@ -1679,7 +1680,7 @@ function renderOverview(s) {
 
   const w = $("world");
   w.dataset.shown = "1";
-  w.innerHTML = world3d({ interactive: true, metric: metric3d });
+  w.innerHTML = world3d({ interactive: true, label: 13, metric: metric3d, box: [w.clientWidth, w.clientHeight] });
 }
 
 // Stat cards beside the 3D view
@@ -1848,70 +1849,93 @@ function podUse(p) {
 }
 let metric3d = (() => { try { return localStorage.getItem("kubepulse-3d") === "cpu" ? "cpu" : "mem"; } catch { return "mem"; } })();
 
-function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem" } = {}) {
+function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem", box = null } = {}) {
   const byNode = podsByNode(), rank = { ok: 0, warn: 1, bad: 2 };
   const groups = data.nodes.map((n) => ({ n, pods: byNode.get(n.name) || [] }));
   if ((byNode.get("") || []).length) groups.push({ n: null, pods: byNode.get("") });
   if (!groups.length) return '<div class="empty">No nodes yet</div>';
-  const TW = 44, TH = 22, ZH = 30, iso = (x, y, z = 0) => [(x - y) * TW / 2, (x + y) * TH / 2 - z * ZH];
+  const TW = 44, TH = 22, ZH = 30, HW = TW / 2, HH = TH / 2, iso = (x, y, z = 0) => [(x - y) * HW, (x + y) * HH - z * ZH];
   const P = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const perRow = Math.max(1, Math.ceil(Math.sqrt(groups.length * spread)));
-  let gx = 0, gy = 0, depth = 0, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-  const see = ([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
-  const plats = [], pods = [], labels = [];
-  let i = 0, ex = 0, ey = 0;
-  groups.forEach((g, gi) => {
-    const list = [...g.pods].sort((a, b) => rank[a.level] - rank[b.level]);
-    const cols = Math.max(3, Math.ceil(Math.sqrt(list.length * 1.25))), rows = Math.max(2, Math.ceil(list.length / cols));
-    const x0 = gx, y0 = gy, t = -.35;
-    const [st, lvl] = g.n ? nodeStatus(g.n) : ["Waiting for a node", "warn"];
-    const memPct = g.n && g.n.mem != null && g.n.memAlloc ? Math.round(g.n.mem / g.n.memAlloc * 100) : null;
-    const cpuPct = g.n && g.n.cpu != null && g.n.cpuAlloc ? Math.round(g.n.cpu / g.n.cpuAlloc * 100) : null;
-    const top = [iso(x0, y0), iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0, y0 + rows)];
-    top.forEach(see); see(iso(x0 + cols, y0 + rows, t));
-    plats.push(`<g class="w-plat"><polygon class="l" points="${P([iso(x0, y0 + rows), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0, y0 + rows, t)])}"/>`
-      + `<polygon class="r" points="${P([iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0 + cols, y0, t)])}"/>`
-      + `<polygon class="t" points="${P(top)}"/>`
-      + (lvl !== "ok" ? `<polygon class="w-halo ${lvl}" points="${P(top)}"/>` : "")
-      + `<polygon class="w-rim ${lvl === "ok" ? "" : lvl} ${g.n ? "" : "dash"}" points="${P(top)}"/></g>`);
-    list.forEach((p, k) => {
-      const cx = x0 + .15 + (k % cols), cy = y0 + .15 + Math.floor(k / cols), s = .7;
-      const use = podUse(p), frac = use[metric] == null ? null : Math.min(1, use[metric] / 100);
-      let h = frac == null ? .35 : .22 + 1.5 * frac;
-      if (p.level === "bad") h = Math.max(h, 1.4); else if (p.level === "warn") h = Math.max(h, 1);
-      see(iso(cx, cy, h));
-      const tip = `${p.namespace}/${p.name} · ${p.attention || p.status}`
-        + (use.cpu != null ? ` · CPU ${Math.round(use.cpu)}% of ${p.cpuLimit ? "limit" : "2× request"}` : p.cpu != null ? ` · CPU ${fmtCpu(p.cpu)}, no limit` : "")
-        + (use.mem != null ? ` · memory ${Math.round(use.mem)}% of ${p.memLimit ? "limit" : "2× request"}` : "");
-      pods.push({ key: cx + cy, svg: `<g class="wp ${p.level}" style="--d:${Math.min(i++ * 8, 900)}ms" ${interactive ? podAttrs(p.namespace, p.name) : ""}><g>`
-        + (p.level === "bad" ? `<polygon class="glow" points="${P([iso(cx - .3, cy - .3), iso(cx + s + .3, cy - .3), iso(cx + s + .3, cy + s + .3), iso(cx - .3, cy + s + .3)])}"/>` : "")
-        + `<polygon class="l" points="${P([iso(cx, cy + s, h), iso(cx + s, cy + s, h), iso(cx + s, cy + s), iso(cx, cy + s)])}"/>`
-        + `<polygon class="r" points="${P([iso(cx + s, cy, h), iso(cx + s, cy + s, h), iso(cx + s, cy + s), iso(cx + s, cy)])}"/>`
-        + `<polygon class="t" points="${P([iso(cx, cy, h), iso(cx + s, cy, h), iso(cx + s, cy + s, h), iso(cx, cy + s, h)])}"/>`
-        + `</g><title>${esc(tip)}</title></g>` });
-    });
-    const L = iso(x0 + cols, y0 + rows, t);
-    labels.push({ x: L[0], y: L[1], name: g.n ? shortNode(g.n.name) : "Unscheduled", st, lvl, memPct, cpuPct });
-    depth = Math.max(depth, rows); ex = Math.max(ex, x0 + cols); ey = Math.max(ey, y0 + rows);
-    gx += cols + 3;
-    if ((gi + 1) % perRow === 0) { gx = 0; gy += depth + 4; depth = 0; }
-  });
-  pods.sort((a, b) => a.key - b.key);
-  const W = maxX - minX, fs = Math.max(label, W / 900 * label), pad = fs * 1.5;
-  labels.forEach((l) => {
-    const nums = [l.cpuPct != null ? `cpu ${l.cpuPct}%` : "", l.memPct != null ? `mem ${l.memPct}%` : ""].filter(Boolean);
+  const pct = (u, a) => u != null && a ? Math.round(u / a * 100) : null;
+
+  // Size every platform first, then place them on a straight screen grid: same column = same centre line, same row = same label line
+  groups.forEach((g) => {
+    g.list = [...g.pods].sort((a, b) => rank[a.level] - rank[b.level]);
+    g.cols = Math.max(3, Math.ceil(Math.sqrt(g.list.length * 1.25)));
+    g.rows = Math.max(2, Math.ceil(g.list.length / g.cols));
+    [g.st, g.lvl] = g.n ? nodeStatus(g.n) : ["Waiting for a node", "warn"];
+    g.name = g.n ? shortNode(g.n.name) : "Unscheduled";
+    const nums = [g.n && pct(g.n.cpu, g.n.cpuAlloc) != null ? `CPU ${pct(g.n.cpu, g.n.cpuAlloc)}%` : "", g.n && pct(g.n.mem, g.n.memAlloc) != null ? `memory ${pct(g.n.mem, g.n.memAlloc)}%` : ""].filter(Boolean);
     if (metric === "mem") nums.reverse();
-    l.text = [l.st !== "Ready" ? l.st.toLowerCase() : "", ...nums].filter(Boolean).join(" · ");
-    const half = (l.name.length + l.text.length + 1) * fs * .3;
-    see([l.x - half, l.y + fs * 2.4]); see([l.x + half, l.y]);
+    g.sub = [g.st !== "Ready" ? g.st : "", ...nums].filter(Boolean).join(" · ");
+    g.w = (g.cols + g.rows) * HW; g.h = (g.cols + g.rows) * HH;
   });
-  const vb = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2];
-  const lab = labels.map((l) => `<text class="w-label" x="${l.x.toFixed(1)}" y="${(l.y + fs * 1.9).toFixed(1)}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(l.name)}`
-    + `<tspan class="s ${l.lvl === "ok" ? "" : l.lvl}" dx="${(fs * .6).toFixed(1)}">${esc(l.text)}</tspan></text>`).join("");
+  const maxChars = Math.max(...groups.map((g) => Math.max(g.name.length, g.sub.length * .9)));
+  let cellW = Math.max(...groups.map((g) => g.w)) + TW * 1.5;
+  let perRow = Math.max(1, Math.min(groups.length, Math.ceil(Math.sqrt(groups.length * spread))));
+  const aspect = box && box[0] > 0 && box[1] > 0 ? box[0] / box[1] : 0;
+  if (aspect > 0) {   // pick the column count that draws the platforms biggest in a box of this width/height
+    const maxH = Math.max(...groups.map((g) => g.h));
+    let best = 0;
+    for (let k = 1; k <= groups.length; k++) {
+      const w = k * cellW, fe = Math.max(label, w / 900 * label), h = Math.ceil(groups.length / k) * (1.75 * ZH + maxH + fe * 3.2 + TH * 1.2);
+      const scale = Math.min(aspect / w, 1 / h);
+      if (scale > best) { best = scale; perRow = k; }
+    }
+  }
+  const HEAD = 1.75 * ZH, GAP = TH * 1.2, cell0 = cellW;
+  const rowHs = []; for (let r = 0; r * perRow < groups.length; r++) rowHs.push(Math.max(...groups.slice(r * perRow, r * perRow + perRow).map((g) => g.h)));
+  const cellFor = (f) => Math.max(cell0, maxChars * f * .56 + TW);
+  const heightFor = (f) => rowHs.reduce((a, h) => a + HEAD + h + f * 3.2 + GAP, 0) - GAP;
+  // Font in drawing units: `label` screen pixels once the drawing is scaled into its box
+  let fs = Math.max(label, perRow * cellW / 900 * label);
+  if (aspect > 0) for (let k = 0; k < 4; k++) fs = label * Math.max(perRow * cellFor(fs) / box[0], heightFor(fs) / box[1]);
+  cellW = cellFor(fs);
+  const LAB = fs * 3.2;
+
+  const plats = [], pods = [], labels = [];
+  let i = 0, top = 0, minIX = 1e9, maxIX = -1e9, minIY = 1e9, maxIY = -1e9;
+  for (let r = 0; r * perRow < groups.length; r++) {
+    const row = groups.slice(r * perRow, r * perRow + perRow), rowH = Math.max(...row.map((g) => g.h));
+    const offset = (perRow - row.length) * cellW / 2;
+    row.forEach((g, c) => {
+      const sx = offset + c * cellW + cellW / 2, sy = top + HEAD + rowH / 2;
+      const a = sx / HW, b = sy / HH, cx = (a + b) / 2, cy = (b - a) / 2;   // screen centre back to grid coordinates
+      const x0 = cx - g.cols / 2, y0 = cy - g.rows / 2, t = -.35, cols = g.cols, rows = g.rows;
+      minIX = Math.min(minIX, x0); maxIX = Math.max(maxIX, x0 + cols); minIY = Math.min(minIY, y0); maxIY = Math.max(maxIY, y0 + rows);
+      const topP = [iso(x0, y0), iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0, y0 + rows)];
+      plats.push(`<g class="w-plat"><polygon class="l" points="${P([iso(x0, y0 + rows), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0, y0 + rows, t)])}"/>`
+        + `<polygon class="r" points="${P([iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0 + cols, y0, t)])}"/>`
+        + `<polygon class="t" points="${P(topP)}"/>`
+        + (g.lvl !== "ok" ? `<polygon class="w-halo ${g.lvl}" points="${P(topP)}"/>` : "")
+        + `<polygon class="w-rim ${g.lvl === "ok" ? "" : g.lvl} ${g.n ? "" : "dash"}" points="${P(topP)}"/></g>`);
+      g.list.forEach((p, k) => {
+        const px = x0 + .15 + (k % cols), py = y0 + .15 + Math.floor(k / cols), s = .7;
+        const use = podUse(p), frac = use[metric] == null ? null : Math.min(1, use[metric] / 100);
+        let h = frac == null ? .35 : .22 + 1.5 * frac;
+        if (p.level === "bad") h = Math.max(h, 1.4); else if (p.level === "warn") h = Math.max(h, 1);
+        const tip = `${p.namespace}/${p.name} · ${p.attention || p.status}`
+          + (use.cpu != null ? ` · CPU ${Math.round(use.cpu)}% of ${p.cpuLimit ? "limit" : "2× request"}` : p.cpu != null ? ` · CPU ${fmtCpu(p.cpu)}, no limit` : "")
+          + (use.mem != null ? ` · memory ${Math.round(use.mem)}% of ${p.memLimit ? "limit" : "2× request"}` : "");
+        pods.push({ key: px + py, svg: `<g class="wp ${p.level}" style="--d:${Math.min(i++ * 8, 900)}ms" ${interactive ? podAttrs(p.namespace, p.name) : ""}><g>`
+          + (p.level === "bad" ? `<polygon class="glow" points="${P([iso(px - .3, py - .3), iso(px + s + .3, py - .3), iso(px + s + .3, py + s + .3), iso(px - .3, py + s + .3)])}"/>` : "")
+          + `<polygon class="l" points="${P([iso(px, py + s, h), iso(px + s, py + s, h), iso(px + s, py + s), iso(px, py + s)])}"/>`
+          + `<polygon class="r" points="${P([iso(px + s, py, h), iso(px + s, py + s, h), iso(px + s, py + s), iso(px + s, py)])}"/>`
+          + `<polygon class="t" points="${P([iso(px, py, h), iso(px + s, py, h), iso(px + s, py + s, h), iso(px, py + s, h)])}"/>`
+          + `</g><title>${esc(tip)}</title></g>` });
+      });
+      labels.push({ x: sx, y: top + HEAD + rowH + TH * .4 + fs, g });
+    });
+    top += HEAD + rowH + LAB + GAP;
+  }
+  pods.sort((a, b) => a.key - b.key);
+  const W = perRow * cellW, H = top - GAP, pad = fs;
+  const lab = labels.map(({ x, y, g }) => `<text class="w-label" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(g.name)}</text>`
+    + (g.sub ? `<text class="w-label w-sub ${g.lvl === "ok" ? "" : g.lvl}" x="${x.toFixed(1)}" y="${(y + fs * 1.3).toFixed(1)}" text-anchor="middle" style="font-size:${(fs * .85).toFixed(1)}px">${esc(g.sub)}</text>` : "")).join("");
   let floor = "";
-  for (let k = -4; k <= ex + 4; k += 2) { const a = iso(k, -4), b = iso(k, ey + 4); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
-  for (let k = -4; k <= ey + 4; k += 2) { const a = iso(-4, k), b = iso(ex + 4, k); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
-  return `<svg class="w3d" viewBox="${vb.map((v) => v.toFixed(1)).join(" ")}" preserveAspectRatio="xMidYMid meet"><g class="w-floor">${floor}</g>${plats.join("")}${pods.map((p) => p.svg).join("")}${lab}</svg>`;
+  for (let k = Math.floor(minIX) - 4; k <= maxIX + 4; k += 2) { const a = iso(k, minIY - 4), b = iso(k, maxIY + 4); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
+  for (let k = Math.floor(minIY) - 4; k <= maxIY + 4; k += 2) { const a = iso(minIX - 4, k), b = iso(maxIX + 4, k); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
+  return `<svg class="w3d" viewBox="${(-pad).toFixed(1)} ${(-pad).toFixed(1)} ${(W + pad * 2).toFixed(1)} ${(H + pad * 2).toFixed(1)}" preserveAspectRatio="xMidYMid meet"><g class="w-floor">${floor}</g>${plats.join("")}${pods.map((p) => p.svg).join("")}${lab}</svg>`;
 }
 
 function warningsHtml(list) {
@@ -2316,7 +2340,7 @@ function renderWall(s) {
     $("wbTrends").innerHTML = `<div class="muted" style="font-size:15px;margin-bottom:6px">Restarts · ${plural(total, "restart")} in 24h</div>${timelineSvg(tl, true)}
       <div class="offenders" style="margin-top:18px">${offendersHtml(4)}</div>`;
   } else {
-    $("wbMap").innerHTML = world3d({ label: 15, spread: 1.2, metric: m3 });
+    $("wbMap").innerHTML = world3d({ label: 24, metric: m3, box: [$("wbMap").clientWidth, $("wbMap").clientHeight] });   // the stage is scaled with a transform, so these are 1920×1080 pixels
   }
 
   // Number tiles
@@ -3047,7 +3071,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-m3d]"); if (!b) return;
   metric3d = b.dataset.m3d; try { localStorage.setItem("kubepulse-3d", metric3d); } catch {}
-  syncMetric3d(); if (data) $("world").innerHTML = world3d({ interactive: true, metric: metric3d });
+  syncMetric3d(); if (data) $("world").innerHTML = world3d({ interactive: true, label: 13, metric: metric3d, box: [$("world").clientWidth, $("world").clientHeight] });
 });
 function syncMetric3d() { document.querySelectorAll("[data-m3d]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m3d === metric3d)); }
 syncMetric3d();
