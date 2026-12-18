@@ -263,7 +263,17 @@
   .hot { color: var(--bad); font-weight: 600; }
   .newtag { font-size: 10.5px; font-weight: 600; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
   .ncards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
-  .ncard { padding: 20px; }
+  .ncard { padding: 20px; cursor: pointer; transition: border-color .15s; }
+  .ncard:hover, .ncard:focus-visible { border-color: var(--brand); }
+  .ncard .showpods { margin-top: 12px; font-size: 12.5px; color: var(--brand); font-weight: 600; }
+  .nodechip { border-color: var(--brand); color: var(--brand); }
+  .nodechip b { font-weight: 600; }
+  .nodechip .x { margin-left: 8px; opacity: .7; font-size: 15px; line-height: 1; }
+  .nodesum { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; padding: 14px 18px; margin-bottom: 14px; font-size: 13px; }
+  .nodesum h2 { margin: 0; font-size: 16px; }
+  .nodesum .k { color: var(--muted); } .nodesum .k b { color: var(--ink); margin-left: 4px; }
+  [data-node] { cursor: pointer; }
+  .w-plat[data-node]:hover .t { filter: brightness(1.12); }
   .ncard .mnode-h { margin-bottom: 4px; }
   .ncard .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
   .metric { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -941,6 +951,22 @@
   @keyframes wrise { from { opacity: 0; transform: translateY(-40px); } }
   @keyframes wbob { 50% { transform: translateY(-6px); } }
   @keyframes wpulse { 50% { opacity: .3; } }
+  /* Living map on the wallboard. Delays count from --t0 (the clock), so a refresh doesn't restart the motion */
+  .w3d.wlive { animation: wdrift 60s ease-in-out infinite; animation-delay: var(--t0); transform-origin: 50% 50%; }
+  .w3d.wlive .wp > g { transform-box: fill-box; transform-origin: 50% 100%; animation: wbreath var(--bp, 4s) ease-in-out infinite; animation-delay: calc(var(--t0) - var(--bo, 0s)); }
+  .w3d.wlive .wp.bad > g { animation: wbob 1.6s ease-in-out infinite; }
+  .w3d.wlive .wp.bad .t { animation: wflash 1.2s steps(1) infinite; animation-delay: var(--t0); }
+  .w-ripple polygon { fill: none; stroke-width: 3; transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: wripple 3s ease-out infinite; animation-delay: calc(var(--t0) - var(--rd)); }
+  .w-ripple.bad polygon { stroke: var(--bad-fill); } .w-ripple.warn polygon { stroke: var(--warn-fill); animation-duration: 6s; }
+  .w-arc { fill: none; stroke: var(--brand-2); stroke-width: 1.5; stroke-dasharray: 2 7; opacity: .28; }
+  .w-arc.bad { stroke: var(--bad-fill); opacity: .35; }
+  .w-spark { fill: var(--brand-2); filter: drop-shadow(0 0 6px var(--brand-2)) drop-shadow(0 0 14px var(--brand-2)); }
+  .w-spark.bad { fill: #ff8fa3; filter: drop-shadow(0 0 6px var(--bad-fill)) drop-shadow(0 0 14px var(--bad-fill)); }
+  @keyframes wdrift { 0%, 100% { transform: translate(0, 0) scale(1); } 30% { transform: translate(-14px, 6px) scale(1.025); } 65% { transform: translate(12px, -4px) scale(1.015); } }
+  @keyframes wbreath { 50% { transform: scaleY(var(--amp, 1.05)); } }
+  @keyframes wflash { 50% { fill: #ffd0d8; } }
+  @keyframes wripple { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+  @media (prefers-reduced-motion: reduce) { .w3d.wlive, .w3d.wlive *, .w-ripple polygon { animation: none !important; } .w-spark { display: none; } }
   .w-label { font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
   .w-label .s { fill: var(--muted); font-weight: 500; } .w-label .s.warn { fill: var(--warn); } .w-label .s.bad { fill: var(--bad); }
   .w-label.w-sub { fill: var(--muted); font-weight: 500; } .w-label.w-sub.warn { fill: var(--warn); } .w-label.w-sub.bad { fill: var(--bad); }
@@ -1223,11 +1249,13 @@
         <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
           <input id="q" type="search" placeholder="Search pod, namespace or node   /" aria-label="Search pods"></label>
         <select class="sel" id="nsSel" aria-label="Namespace"></select>
+        <button class="btn nodechip" id="nodeChip" hidden title="Show pods on every node"></button>
         <button class="btn" id="onlyBad" aria-pressed="false" title="p">Needs attention only</button>
         <button class="btn" id="showGone" aria-pressed="false" title="Pods that were deleted or replaced recently">Deleted pods<span class="badge" id="goneCount"></span></button>
         <span style="flex:1"></span>
         <button class="btn" id="copyLink" title="Copy a link to this exact view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></svg>Copy link</button>
       </div>
+      <div class="card nodesum" id="nodeSum" hidden></div>
       <div class="card tablewrap"><table>
         <thead><tr><th>Pod</th><th>Status</th><th>Ready</th><th class="num">Restarts</th><th>CPU (used · of request · of limit)</th><th>Memory (used · of request · of limit)</th><th class="num">Age</th></tr></thead>
         <tbody id="podRows"></tbody></table></div>
@@ -1519,7 +1547,7 @@ const SPEAKER_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" s
 const SPEAKER_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 6l3.5 4M14.5 6L11 10"/></svg>';
 
 let showGone = false, goneData = null, goneAt = 0;
-let data = null, view = "overview", wall = false, onlyBad = false, nsFilter = "", drawer = null, timer = null, clock = null, rotTimer = null, wbPage = 0;
+let data = null, view = "overview", wall = false, onlyBad = false, nsFilter = "", nodeFilter = "", drawer = null, timer = null, clock = null, rotTimer = null, wbPage = 0;
 const jobs = new Map();                 // "ns/name" -> latest investigation state
 // Works at / or under any path prefix (e.g. an ingress at /kubepulse, with or without the trailing slash)
 // Works at / or under any path prefix (e.g. an ingress at /kubepulse), with or without the trailing slash
@@ -1782,7 +1810,7 @@ function nodeBarsHtml(max) {
   };
   return [...data.nodes].sort((a, b) => busy(b) - busy(a)).slice(0, max).map((n) => {
     const [st, lvl] = nodeStatus(n);
-    return `<div class="nbar2 ${n.ready ? "" : "down"}" title="${esc(n.name)} · ${esc(st)}"><span>${esc(shortNode(n.name))}${lvl !== "ok" ? `<em class="${lvlClass(lvl)}">${esc(st.toLowerCase())}</em>` : ""}</span>
+    return `<div class="nbar2 ${n.ready ? "" : "down"}" ${wall ? "" : `data-node="${esc(n.name)}"`} title="${esc(n.name)} · ${esc(st)}${wall ? "" : " · click to see its pods"}"><span>${esc(shortNode(n.name))}${lvl !== "ok" ? `<em class="${lvlClass(lvl)}">${esc(st.toLowerCase())}</em>` : ""}</span>
       ${bar("CPU", pc(n.cpu, n.cpuAlloc), w.cpu, "var(--brand)")}${bar("Mem", pc(n.mem, n.memAlloc), w.mem, "var(--brand-2)")}</div>`;
   }).join("") + (data.nodes.length > max ? `<div class="more muted">+ ${data.nodes.length - max} more nodes</div>` : "");
 }
@@ -1849,7 +1877,9 @@ function podUse(p) {
 }
 let metric3d = (() => { try { return localStorage.getItem("kubepulse-3d") === "cpu" ? "cpu" : "mem"; } catch { return "mem"; } })();
 
-function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem", box = null } = {}) {
+// A stable 0..1 number per name, so a pod keeps its rhythm across refreshes
+const hash01 = (str) => { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
+function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem", box = null, live = false } = {}) {
   const byNode = podsByNode(), rank = { ok: 0, warn: 1, bad: 2 };
   const groups = data.nodes.map((n) => ({ n, pods: byNode.get(n.name) || [] }));
   if ((byNode.get("") || []).length) groups.push({ n: null, pods: byNode.get("") });
@@ -1874,23 +1904,23 @@ function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem"
   let cellW = Math.max(...groups.map((g) => g.w)) + TW * 1.5;
   let perRow = Math.max(1, Math.min(groups.length, Math.ceil(Math.sqrt(groups.length * spread))));
   const aspect = box && box[0] > 0 && box[1] > 0 ? box[0] / box[1] : 0;
-  if (aspect > 0) {   // pick the column count that draws the platforms biggest in a box of this width/height
-    const maxH = Math.max(...groups.map((g) => g.h));
-    let best = 0;
+  const HEAD = 1.75 * ZH, GAP = TH * 1.2, cell0 = cellW, CH = .56;
+  const rowHsFor = (k) => { const hs = []; for (let r = 0; r * k < groups.length; r++) hs.push(Math.max(...groups.slice(r * k, r * k + k).map((g) => g.h))); return hs; };
+  let fs = Math.max(label, perRow * cellW / 900 * label);
+  if (aspect > 0) {
+    // Work in screen pixels: for each column count, the label size that fits a column (never under 60% of `label`)
+    // and the platform scale that fits the box; keep the count that draws platforms biggest with readable labels
+    let best = -1;
     for (let k = 1; k <= groups.length; k++) {
-      const w = k * cellW, fe = Math.max(label, w / 900 * label), h = Math.ceil(groups.length / k) * (1.75 * ZH + maxH + fe * 3.2 + TH * 1.2);
-      const scale = Math.min(aspect / w, 1 / h);
-      if (scale > best) { best = scale; perRow = k; }
+      const px = Math.min(label, box[0] / k / (maxChars * CH + 2));
+      if (k > 1 && px < label * .6) break;
+      const hs = rowHsFor(k), sc = Math.min(box[0] / (k * cell0), (box[1] - hs.length * px * 3.2) / hs.reduce((a, h) => a + HEAD + h + GAP, 0));
+      if (sc <= 0) continue;
+      const score = sc * Math.sqrt(px / label);
+      if (score > best) { best = score; perRow = k; fs = px / sc; }
     }
   }
-  const HEAD = 1.75 * ZH, GAP = TH * 1.2, cell0 = cellW;
-  const rowHs = []; for (let r = 0; r * perRow < groups.length; r++) rowHs.push(Math.max(...groups.slice(r * perRow, r * perRow + perRow).map((g) => g.h)));
-  const cellFor = (f) => Math.max(cell0, maxChars * f * .56 + TW);
-  const heightFor = (f) => rowHs.reduce((a, h) => a + HEAD + h + f * 3.2 + GAP, 0) - GAP;
-  // Font in drawing units: `label` screen pixels once the drawing is scaled into its box
-  let fs = Math.max(label, perRow * cellW / 900 * label);
-  if (aspect > 0) for (let k = 0; k < 4; k++) fs = label * Math.max(perRow * cellFor(fs) / box[0], heightFor(fs) / box[1]);
-  cellW = cellFor(fs);
+  cellW = Math.max(cell0, maxChars * fs * CH + TW);
   const LAB = fs * 3.2;
 
   const plats = [], pods = [], labels = [];
@@ -1904,7 +1934,8 @@ function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem"
       const x0 = cx - g.cols / 2, y0 = cy - g.rows / 2, t = -.35, cols = g.cols, rows = g.rows;
       minIX = Math.min(minIX, x0); maxIX = Math.max(maxIX, x0 + cols); minIY = Math.min(minIY, y0); maxIY = Math.max(maxIY, y0 + rows);
       const topP = [iso(x0, y0), iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0, y0 + rows)];
-      plats.push(`<g class="w-plat"><polygon class="l" points="${P([iso(x0, y0 + rows), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0, y0 + rows, t)])}"/>`
+      const nd = interactive ? ` data-node="${esc(g.n ? g.n.name : "-")}"` : "";
+      plats.push(`<g class="w-plat"${nd}>${interactive ? `<title>${esc(g.name)}: click to see its pods</title>` : ""}<polygon class="l" points="${P([iso(x0, y0 + rows), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0, y0 + rows, t)])}"/>`
         + `<polygon class="r" points="${P([iso(x0 + cols, y0), iso(x0 + cols, y0 + rows), iso(x0 + cols, y0 + rows, t), iso(x0 + cols, y0, t)])}"/>`
         + `<polygon class="t" points="${P(topP)}"/>`
         + (g.lvl !== "ok" ? `<polygon class="w-halo ${g.lvl}" points="${P(topP)}"/>` : "")
@@ -1917,7 +1948,9 @@ function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem"
         const tip = `${p.namespace}/${p.name} · ${p.attention || p.status}`
           + (use.cpu != null ? ` · CPU ${Math.round(use.cpu)}% of ${p.cpuLimit ? "limit" : "2× request"}` : p.cpu != null ? ` · CPU ${fmtCpu(p.cpu)}, no limit` : "")
           + (use.mem != null ? ` · memory ${Math.round(use.mem)}% of ${p.memLimit ? "limit" : "2× request"}` : "");
-        pods.push({ key: px + py, svg: `<g class="wp ${p.level}" style="--d:${Math.min(i++ * 8, 900)}ms" ${interactive ? podAttrs(p.namespace, p.name) : ""}><g>`
+        const hv = hash01(p.namespace + "/" + p.name), bp = [3, 4, 5, 6][Math.floor(hv * 4)];
+        const breath = live ? `;--bp:${bp}s;--bo:${(hv * bp).toFixed(2)}s;--amp:${(1.04 + .1 * (frac ?? 0)).toFixed(3)}` : "";
+        pods.push({ key: px + py, svg: `<g class="wp ${p.level}" style="--d:${Math.min(i++ * 8, 900)}ms${breath}" ${interactive ? podAttrs(p.namespace, p.name) : ""}><g>`
           + (p.level === "bad" ? `<polygon class="glow" points="${P([iso(px - .3, py - .3), iso(px + s + .3, py - .3), iso(px + s + .3, py + s + .3), iso(px - .3, py + s + .3)])}"/>` : "")
           + `<polygon class="l" points="${P([iso(px, py + s, h), iso(px + s, py + s, h), iso(px + s, py + s), iso(px, py + s)])}"/>`
           + `<polygon class="r" points="${P([iso(px + s, py, h), iso(px + s, py + s, h), iso(px + s, py + s), iso(px + s, py)])}"/>`
@@ -1925,17 +1958,36 @@ function world3d({ interactive = false, label = 12, spread = 1.4, metric = "mem"
           + `</g><title>${esc(tip)}</title></g>` });
       });
       labels.push({ x: sx, y: top + HEAD + rowH + TH * .4 + fs, g });
+      g.sx = sx; g.sy = sy; g.row = r; g.col = c;
+      if (live && g.lvl !== "ok") plats.push(`<g class="w-ripple ${g.lvl}">${[0, 1].map((k) => `<polygon style="--rd:${k * 1.5}s" points="${P(topP)}"/>`).join("")}</g>`);
     });
     top += HEAD + rowH + LAB + GAP;
   }
   pods.sort((a, b) => a.key - b.key);
   const W = perRow * cellW, H = top - GAP, pad = fs;
-  const lab = labels.map(({ x, y, g }) => `<text class="w-label" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(g.name)}</text>`
-    + (g.sub ? `<text class="w-label w-sub ${g.lvl === "ok" ? "" : g.lvl}" x="${x.toFixed(1)}" y="${(y + fs * 1.3).toFixed(1)}" text-anchor="middle" style="font-size:${(fs * .85).toFixed(1)}px">${esc(g.sub)}</text>` : "")).join("");
+  const lab = labels.map(({ x, y, g }) => `<text class="w-label"${interactive ? ` data-node="${esc(g.n ? g.n.name : "-")}"` : ""} x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(g.name)}</text>`
+    + (g.sub ? `<text class="w-label w-sub ${g.lvl === "ok" ? "" : g.lvl}"${interactive ? ` data-node="${esc(g.n ? g.n.name : "-")}"` : ""} x="${x.toFixed(1)}" y="${(y + fs * 1.3).toFixed(1)}" text-anchor="middle" style="font-size:${(fs * .85).toFixed(1)}px">${esc(g.sub)}</text>` : "")).join("");
   let floor = "";
   for (let k = Math.floor(minIX) - 4; k <= maxIX + 4; k += 2) { const a = iso(k, minIY - 4), b = iso(k, maxIY + 4); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
   for (let k = Math.floor(minIY) - 4; k <= maxIY + 4; k += 2) { const a = iso(minIX - 4, k), b = iso(maxIX + 4, k); floor += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }
-  return `<svg class="w3d" viewBox="${(-pad).toFixed(1)} ${(-pad).toFixed(1)} ${(W + pad * 2).toFixed(1)} ${(H + pad * 2).toFixed(1)}" preserveAspectRatio="xMidYMid meet"><g class="w-floor">${floor}</g>${plats.join("")}${pods.map((p) => p.svg).join("")}${lab}</svg>`;
+  let arcs = "";
+  if (live) {
+    const real = groups.filter((g) => g.n), now = Date.now() / 1000, pairs = [];
+    real.forEach((a, i) => real.slice(i + 1).forEach((b) => { if (real.length <= 4 || (Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1)) pairs.push([a, b]); }));
+    pairs.forEach(([a, b], k) => {
+      const lift = Math.max(a.h, b.h) * .9 + Math.abs(a.sx - b.sx) * .12, mx = (a.sx + b.sx) / 2, my = Math.min(a.sy, b.sy) - lift;
+      const d = `M${a.sx.toFixed(1)},${a.sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${b.sx.toFixed(1)},${b.sy.toFixed(1)}`;
+      const hot = a.lvl === "bad" || b.lvl === "bad" ? "bad" : "";
+      arcs += `<path id="wa${k}" class="w-arc ${hot}" d="${d}"/>`;
+      [0, 1, 2].forEach((j) => {
+        const dur = [4, 5, 6][(k + j) % 3], rev = j === 1, begin = -((now + j * dur / 3 + k * .7) % dur);
+        arcs += `<circle class="w-spark ${hot}" r="${(fs * .28).toFixed(1)}"><animateMotion dur="${dur}s" begin="${begin.toFixed(2)}s" repeatCount="indefinite"${rev ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}><mpath href="#wa${k}"/></animateMotion></circle>`;
+      });
+    });
+    arcs = `<g class="w-arcs">${arcs}</g>`;
+  }
+  const t0 = live ? ` style="--t0:${(-(Date.now() / 1000 % 60)).toFixed(2)}s"` : "";
+  return `<svg class="w3d${live ? " wlive" : ""}"${t0} viewBox="${(-pad).toFixed(1)} ${(-pad).toFixed(1)} ${(W + pad * 2).toFixed(1)} ${(H + pad * 2).toFixed(1)}" preserveAspectRatio="xMidYMid meet"><g class="w-floor">${floor}</g>${plats.join("")}${pods.map((p) => p.svg).join("")}${arcs}${lab}</svg>`;
 }
 
 function warningsHtml(list) {
@@ -1982,7 +2034,8 @@ function renderPods() {
   $("podRows").closest(".card").hidden = showGone;
   if (showGone) { loadGone(); return renderGone(q, ns); }
   const rank = { bad: 0, warn: 1, ok: 2 };
-  const rows = data.pods.filter((p) => (!onlyBad || p.level !== "ok") && (!ns || p.namespace === ns)
+  renderNodeSum();
+  const rows = data.pods.filter((p) => (!onlyBad || p.level !== "ok") && (!ns || p.namespace === ns) && onNode(p)
       && (!q || [p.name, p.namespace, p.node].some((v) => v.toLowerCase().includes(q))))
     .sort((a, b) => rank[a.level] - rank[b.level]);
   $("podRows").innerHTML = rows.map((p) => `<tr ${podAttrs(p.namespace, p.name)}>
@@ -1993,7 +2046,31 @@ function renderPods() {
       <td>${util(p.cpu, p.cpuReq, p.cpuLimit, fmtCpu)}</td>
       <td>${util(p.mem, p.memReq, p.memLimit, fmtMem)}</td>
       <td class="num muted">${fmtAge(p.age)}</td></tr>`).join("")
-    || `<tr><td colspan="7" class="empty">${onlyBad ? emptyIcon() + "<b>All clear</b>No pod needs attention." : "No pods match this search."}</td></tr>`;
+    || `<tr><td colspan="7" class="empty">${onlyBad ? emptyIcon() + "<b>All clear</b>No pod needs attention." : nodeFilter && !data.pods.some(onNode) ? "No pods are running on this node." : "No pods match this search."}</td></tr>`;
+}
+
+// "-" stands for pods that have no node yet
+const onNode = (p) => !nodeFilter || (nodeFilter === "-" ? !p.node : p.node === nodeFilter);
+function showNode(name) {
+  if (wall || PUBLIC_WALL) return;
+  nodeFilter = name || "-"; nsFilter = ""; onlyBad = false; showGone = false; $("q").value = "";
+  $("onlyBad").setAttribute("aria-pressed", false); $("showGone").setAttribute("aria-pressed", false);
+  setView("pods");
+}
+function renderNodeSum() {
+  const chip = $("nodeChip"), sum = $("nodeSum");
+  chip.hidden = sum.hidden = !nodeFilter;
+  if (!nodeFilter) return;
+  const n = data.nodes.find((x) => x.name === nodeFilter), pods = data.pods.filter(onNode), bad = pods.filter((p) => p.level !== "ok").length;
+  const name = nodeFilter === "-" ? "Unscheduled" : shortNode(nodeFilter);
+  chip.innerHTML = `Node: <b>${esc(name)}</b><span class="x" aria-hidden="true">×</span>`;
+  chip.setAttribute("aria-label", `Stop showing only pods on ${name}`);
+  const pc = (u, a) => u != null && a ? Math.round(u / a * 100) + "%" : "–";
+  const [st, lvl] = n ? nodeStatus(n) : ["Waiting for a node", "warn"];
+  sum.innerHTML = `<h2 title="${esc(nodeFilter)}">${esc(name)}</h2><span class="tag ${lvlClass(lvl)}">${esc(st)}</span>
+    <span class="k">Pods<b>${pods.length}${n ? ` of ${n.podsAlloc}` : ""}</b></span>
+    <span class="k">Need attention<b class="${bad ? "hot" : ""}">${bad}</b></span>
+    ${n ? `<span class="k">CPU<b>${pc(n.cpu, n.cpuAlloc)}</b></span><span class="k">Memory<b>${pc(n.mem, n.memAlloc)}</b></span>` : ""}`;
 }
 
 function renderNodes() {
@@ -2004,10 +2081,11 @@ function renderNodes() {
       const p = used != null && total ? used / total * 100 : null;
       return `<div class="metric"><div class="k">${k}<b>${p == null ? "–" : p.toFixed(0) + "%"}</b>${p == null ? "" : `${fmt(used)} / ${fmt(total)}`}</div>${spark(series, { max: 100, bad: p >= 90 })}</div>`;
     };
-    return `<div class="card ncard"><div class="mnode-h"><b title="${esc(n.name)}">${esc(shortNode(n.name))}</b><span class="tag ${lvlClass(lvl)}">${label}</span></div>
+    return `<div class="card ncard" data-node="${esc(n.name)}" tabindex="0" role="button" aria-label="Show the pods on ${esc(shortNode(n.name))}"><div class="mnode-h"><b title="${esc(n.name)}">${esc(shortNode(n.name))}</b><span class="tag ${lvlClass(lvl)}">${label}</span></div>
       <div class="sub">${esc(n.roles || "node")} · ${esc(n.version)} · up ${fmtAge(n.age)}${shortNode(n.name) !== n.name ? `<br>${esc(n.name)}` : ""}</div>
       ${metric("CPU", n.cpu, n.cpuAlloc, fmtCpu, n.hist?.cpu)}${metric("Memory", n.mem, n.memAlloc, fmtMem, n.hist?.mem)}
-      <div class="metric"><div class="k">Pods<b>${n.pods}</b>of ${n.podsAlloc}</div><div class="muted" style="font-size:12.5px">${bad ? `<span class="hot">${bad} need attention</span>` : "All healthy"}</div></div></div>`;
+      <div class="metric"><div class="k">Pods<b>${n.pods}</b>of ${n.podsAlloc}</div><div class="muted" style="font-size:12.5px">${bad ? `<span class="hot">${bad} need attention</span>` : "All healthy"}</div></div>
+      <div class="showpods">Show its ${plural(pods.length, "pod")}</div></div>`;
   }).join("") || '<div class="empty">No nodes returned by the API.</div>';
 }
 
@@ -2340,7 +2418,7 @@ function renderWall(s) {
     $("wbTrends").innerHTML = `<div class="muted" style="font-size:15px;margin-bottom:6px">Restarts · ${plural(total, "restart")} in 24h</div>${timelineSvg(tl, true)}
       <div class="offenders" style="margin-top:18px">${offendersHtml(4)}</div>`;
   } else {
-    $("wbMap").innerHTML = world3d({ label: 24, metric: m3, box: [$("wbMap").clientWidth, $("wbMap").clientHeight] });   // the stage is scaled with a transform, so these are 1920×1080 pixels
+    $("wbMap").innerHTML = world3d({ label: 24, metric: m3, live: true, box: [$("wbMap").clientWidth, $("wbMap").clientHeight] });   // the stage is scaled with a transform, so these are 1920×1080 pixels
   }
 
   // Number tiles
@@ -2794,14 +2872,14 @@ function setView(v, push = true) {
 function syncUrl() {
   if (drawer) return;
   const p = new URLSearchParams();
-  if (view === "pods") { if (nsFilter) p.set("ns", nsFilter); if (onlyBad) p.set("problems", "1"); if (showGone) p.set("deleted", "1"); if ($("q").value.trim()) p.set("q", $("q").value.trim()); }
+  if (view === "pods") { if (nodeFilter) p.set("node", nodeFilter); if (nsFilter) p.set("ns", nsFilter); if (onlyBad) p.set("problems", "1"); if (showGone) p.set("deleted", "1"); if ($("q").value.trim()) p.set("q", $("q").value.trim()); }
   if (view === "events" && $("evq").value.trim()) p.set("q", $("evq").value.trim());
   history.replaceState(null, "", location.pathname + location.search + "#" + view + (p.size ? "?" + p : ""));
 }
 function applyUrl(hash) {
   const [v, qs] = hash.split("?"), p = new URLSearchParams(qs || "");
   if (v === "pods") {
-    nsFilter = p.get("ns") || ""; onlyBad = p.get("problems") === "1"; showGone = p.get("deleted") === "1"; $("q").value = p.get("q") || "";
+    nodeFilter = p.get("node") || ""; nsFilter = p.get("ns") || ""; onlyBad = p.get("problems") === "1"; showGone = p.get("deleted") === "1"; $("q").value = p.get("q") || "";
     $("showGone").setAttribute("aria-pressed", showGone);
     $("onlyBad").setAttribute("aria-pressed", onlyBad);
   }
@@ -3065,6 +3143,8 @@ function pickContainer(name) {
 document.addEventListener("click", (e) => {
   const nav = e.target.closest("[data-view]");
   if (nav) return setView(nav.dataset.view);
+  const nd = e.target.closest("[data-node]");
+  if (nd && !e.target.closest("[data-name][data-ns]")) return showNode(nd.dataset.node);
   const el = e.target.closest("[data-name][data-ns]");
   if (el && !el.closest("#drawer")) openPod(el.dataset.ns, el.dataset.name, el.dataset.investigate ? "ai" : el.dataset.logs ? "logs" : undefined);
 });
@@ -3118,6 +3198,8 @@ $("q").addEventListener("input", () => { syncUrl(); data && renderPods(); });
 $("nsSel").addEventListener("change", (e) => { nsFilter = e.target.value; syncUrl(); data && renderPods(); });
 $("evq").addEventListener("input", () => { syncUrl(); data && renderEvents(); });
 $("onlyBad").addEventListener("click", toggleOnlyBad);
+$("nodeChip").addEventListener("click", () => { nodeFilter = ""; syncUrl(); data && renderPods(); });
+document.addEventListener("keydown", (e) => { const c = e.target.closest?.(".ncard[data-node]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showNode(c.dataset.node); } });
 $("showGone").addEventListener("click", () => { showGone = !showGone; $("showGone").setAttribute("aria-pressed", showGone); syncUrl(); if (showGone) loadGone(true); data && renderPods(); });
 $("copyLink").addEventListener("click", (e) => {
   syncUrl();
