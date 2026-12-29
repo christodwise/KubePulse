@@ -78,6 +78,8 @@ CERT_WARN_DAYS = int(env("CERT_WARN_DAYS", "14"))
 PVC_WARN_PERCENT = int(env("PVC_WARN_PERCENT", "85"))
 NODE_CPU_WARN_PERCENT = int(env("NODE_CPU_WARN_PERCENT", "90"))      # 0 turns it off
 NODE_MEM_WARN_PERCENT = int(env("NODE_MEM_WARN_PERCENT", "90"))
+POD_CPU_WARN_PERCENT = int(env("POD_CPU_WARN_PERCENT", "90"))        # % of the pod's CPU limit, for ALERT_PENDING_MINUTES; 0 turns it off
+POD_MEM_WARN_PERCENT = int(env("POD_MEM_WARN_PERCENT", "90"))        # % of the pod's memory limit
 POD_HISTORY_DAYS = float(env("POD_HISTORY_DAYS", "3"))                # how long deleted pods stay viewable
 # Rollout tracking and the Mattermost digest
 DEPLOY_ALERTS = env("DEPLOY_ALERTS", "true").lower() == "true"          # post rollouts, and flag ones followed by crashes
@@ -366,6 +368,8 @@ def pod_row(p, usage=(None, None)):
         "cpuReq": sum(parse_cpu(c.get("resources", {}).get("requests", {}).get("cpu")) for c in containers) or None,
         "cpuLimit": sum(parse_cpu(c.get("resources", {}).get("limits", {}).get("cpu")) for c in containers) or None,
         "memReq": sum(parse_mem(c.get("resources", {}).get("requests", {}).get("memory")) for c in containers) or None,
+        # A pod-wide % of limit only means something when every container has that limit
+        "limitsAll": {k: all(c.get("resources", {}).get("limits", {}).get(k) for c in containers) for k in ("cpu", "memory")},
         "lastReason": last_reason,
         "lastExitAge": last_exit_age,
         "level": level,
@@ -2868,6 +2872,7 @@ class Alerter:
         self.cooldown = {}   # key -> when it last resolved or last alerted (one-off alerts)
         self.restarts = {}   # (ns, name) -> restarts seen last poll
         self.node_seen = {}  # node alert key -> first seen, for the pending wait
+        self.use_seen = {}   # pod CPU/memory alert key -> first time it was over the line
         self.started = False
         self.last_sent = self.last_error = None
         self.last_test = 0.0
@@ -2884,6 +2889,7 @@ class Alerter:
                 latest[(e["namespace"], e["name"])] = friendly_event(e["message"])
         cur, oom = {}, []
         cur.update(self._node_alerts(snap["nodes"]))
+        cur.update(self._pod_usage_alerts(snap["pods"]))
         seen = set()
         for p in snap["pods"]:
             pk = (p["namespace"], p["name"])
@@ -2920,6 +2926,37 @@ class Alerter:
                     "fields": {"Size": v["size"] or "-"}}
         cur.update(db_alerts(snap.get("databases")))
         return cur, oom
+
+    def _pod_usage_alerts(self, pods):
+        """A pod using POD_CPU/MEM_WARN_PERCENT of its limit for ALERT_PENDING. Memory there means an OOMKill is close;
+        CPU there means it is being slowed down (throttled). Pods without that limit on every container are skipped."""
+        now, cur, over = time.time(), {}, set()
+        for p in pods:
+            if p["kind"] in ("failing", "finished") or p["status"] != "Running":
+                continue
+            lim_all = p.get("limitsAll") or {}
+            for key, label, used, limit, warn, has in (("cpu", "CPU", p["cpu"], p["cpuLimit"], POD_CPU_WARN_PERCENT, lim_all.get("cpu")),
+                                                       ("mem", "Memory", p["mem"], p["memLimit"], POD_MEM_WARN_PERCENT, lim_all.get("memory"))):
+                if not (warn and has and used is not None and limit):
+                    continue
+                pct = used / limit * 100
+                if pct < warn:
+                    continue
+                k = ("pod", p["namespace"], p["name"], key)
+                over.add(k)
+                first = self.use_seen.setdefault(k, now)
+                if now - first < ALERT_PENDING and k not in self.active and self.started:
+                    continue
+                amount = (f"{used * 1000:.0f}m of its {limit * 1000:.0f}m CPU limit" if key == "cpu"
+                          else f"{fmt_bytes(used)} of its {fmt_bytes(limit)} memory limit")
+                cur[k] = {"kind": "pod", "ns": p["namespace"], "name": p["name"], "title": f"{p['namespace']}/{p['name']}",
+                          "reason": f"{label} at {pct:.0f}% of its limit" + (f" for {fmt_age(int(now - first))}" if now - first >= 60 else ""),
+                          "level": "bad" if pct >= 97 else "warn",
+                          "detail": f"Using {amount}. " + ("It is being slowed down (throttled); raise the CPU limit or find what is busy."
+                                                           if key == "cpu" else "It will be OOMKilled and restarted if it goes over; raise the limit or look for a leak."),
+                          "fields": {"Node": p["node"] or "not scheduled", "Restarts": str(p["restarts"])}}
+        self.use_seen = {k: t for k, t in self.use_seen.items() if k in over}
+        return cur
 
     def _node_alerts(self, nodes):
         """Not ready, pressure, sustained high CPU or memory, almost out of pod slots, cordoned for long.
