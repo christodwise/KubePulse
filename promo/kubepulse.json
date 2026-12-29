@@ -3,7 +3,7 @@
   "product_url": "http://localhost:8090",
   "brand": {
     "name": "KubePulse",
-    "logo_image": "/Users/christo/Downloads/KubePulse/promo/logo_square.png",
+    "logo_image": "promo/logo_square.png",
     "colors": [
       "#0a84ff",
       "#30d158",
@@ -14,7 +14,7 @@
   },
   "setup": {
     "color_scheme": "dark",
-    "storage_state": "/Users/christo/Downloads/KubePulse/promo/kubepulse.state.json"
+    "storage_state": "promo/kubepulse.state.json"
   },
   "voice": {
     "voice": "af_heart",

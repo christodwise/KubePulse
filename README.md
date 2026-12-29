@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" alt="KubePulse logo" width="120"></p>
+<p align="center"><img src="docs/logo.svg" alt="KubePulse logo" width="96"></p>
 
 <h1 align="center">KubePulse</h1>
 <p align="center"><b>Know before it breaks.</b><br>
@@ -113,7 +113,7 @@ Set these in the Deployment in `kubepulse.yaml`. Every setting is optional.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CLUSTER_NAME` | found automatically | The environment name, e.g. `Aster PROD`. Leave it empty and KubePulse reads it from the cluster: the node labels on AKS, eksctl and Cluster API, the `aws-node` or cluster-autoscaler settings on EKS, the metadata server on GKE, or `kubeadm-config`. Set it to use a friendlier name. Shown on the dashboard and in alerts, and as a large tag on the wallboard: red for prod, amber for QA / UAT / staging / preprod, green for dev |
+| `CLUSTER_NAME` | found automatically | The environment name, e.g. `Acme PROD`. Leave it empty and KubePulse reads it from the cluster: the node labels on AKS, eksctl and Cluster API, the `aws-node` or cluster-autoscaler settings on EKS, the metadata server on GKE, or `kubeadm-config`. Set it to use a friendlier name. Shown on the dashboard and in alerts, and as a large tag on the wallboard: red for prod, amber for QA / UAT / staging / preprod, green for dev |
 | `DASHBOARD_URL` | learned | Your KubePulse URL for links in alerts. If empty, KubePulse uses the address it was opened at by a signed-in user |
 | `NAMESPACES` | all | Comma-separated list to limit what KubePulse sees, e.g. `prod,uat` |
 | `POLL_SECONDS` | `20` | How often KubePulse reads the cluster |
@@ -267,4 +267,4 @@ docker buildx build --platform linux/amd64,linux/arm64 -t <you>/kubepulse:<tag> 
 
 ---
 
-<p align="center">Made by Lifetrenz DevOps team ❤️</p>
+<p align="center">Made with ❤️ for on-call teams</p>

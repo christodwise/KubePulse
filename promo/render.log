@@ -14,4 +14,4 @@
 [audio]
   audio: mood=tech, drop at 6.8s
 [mux]
-  done -> /Users/christo/Downloads/KubePulse/promo/kubepulse.mp4
+  done -> promo/kubepulse.mp4
